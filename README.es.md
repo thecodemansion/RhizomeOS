@@ -5,8 +5,12 @@
 Un sistema operativo de código abierto pensado para agentes de IA, no para personas que teclean comandos.
 Los agentes hacen el trabajo y las personas supervisan.
 
-> **Estado: muy temprano.** De momento, este repositorio construye el sistema base, [Linux From Scratch](https://www.linuxfromscratch.org/)
-> 13.1 (systemd), con scripts que automatizan el libro. La capa de agentes que se describe abajo todavía no existe: es el plan.
+Rhizome OS se basa en [Debian](https://www.debian.org/) 13 «trixie», como Kali. Todo lo que hay empaquetado para Debian
+funciona en él, y Rhizome añade sus propios paquetes desde su propio repositorio apt.
+
+> **Estado: muy temprano.** El siguiente paso es la imagen base de Debian. De momento, este repositorio tiene una
+> construcción experimental del sistema base desde el código fuente, con [Linux From Scratch](https://www.linuxfromscratch.org/)
+> 13.1 (systemd). La capa de agentes que se describe abajo todavía no existe: es el plan.
 
 ## La idea
 
@@ -30,7 +34,7 @@ Rhizome OS empieza por el otro lado:
 
 | Capa | Qué hace |
 |---|---|
-| 0. Núcleo | Linux con cgroups v2, namespaces, seccomp, Landlock, eBPF y btrfs |
+| 0. Base | Debian 13: el kernel Linux con cgroups v2, namespaces, seccomp, Landlock y eBPF, sobre btrfs |
 | 1. Herramientas | Herramientas tipadas para agentes (MCP, JSON Schema). La shell se queda |
 | 2. Agentes | Identidad, capacidades, sandbox y presupuesto de cada agente |
 | 3. Deshacer | Copias instantáneas antes de cada tarea y registro de auditoría |
@@ -43,10 +47,11 @@ Rhizome OS empieza por el otro lado:
 - **Agente programador:** [Hermes Agent](https://hermes-agent.nousresearch.com/) (MIT).
 - **Navegadores:**
   - [Lightpanda](https://lightpanda.io/), sin pantalla y pensado para agentes;
-  - Firefox y Chromium.
+  - Firefox ESR y Chromium, de Debian.
   - Google Chrome no se puede redistribuir, así que tendrá un instalador opcional.
 - **Herramientas de PDF:** pdfcraft.
-- **Herramientas de seguridad:** unas 25 básicas, compiladas nativas y de serie, como en Kali (nada de una distro dentro de otra):
+- **Herramientas de seguridad:** unas 25 básicas, nativas y de serie, como en Kali (nada de una distro dentro de otra).
+  La mayoría vienen del propio archivo de Debian; el resto, como Metasploit, se empaquetan en el repositorio de Rhizome.
   - red: nmap, masscan, tcpdump, Wireshark, netcat, socat, arp-scan;
   - web: sqlmap, nikto, ffuf, gobuster, nuclei, ZAP;
   - wifi: aircrack-ng, hcxdumptool, reaver;
@@ -54,10 +59,12 @@ Rhizome OS empieza por el otro lado:
   - explotación: Metasploit, Exploit-DB, Impacket, NetExec, Responder.
 
   Las personas las usan como en Kali. Los agentes tienen límites del propio kernel: una regla de cortafuegos por agente solo deja llegar a los objetivos declarados, y explotar un fallo necesita aprobación.
-- **Paquetes:** apt, con paquetes `.deb` propios de Rhizome desde un repositorio firmado. Se actualiza paquete a paquete,
-  sin recompilar el sistema entero, y antes de cada actualización se hace una copia instantánea.
+- **Paquetes:** apt.
+  - Los paquetes de Debian vienen de los espejos de Debian, sin tocar.
+  - Los propios de Rhizome (la capa de agentes, Hermes, Lightpanda, los temas, el modelo local) vienen de un repositorio firmado de Rhizome.
+  - Se actualiza paquete a paquete, sin recompilar el sistema entero, y antes de cada actualización se hace una copia instantánea de btrfs.
 - **Escritorio remoto:** RDP en el puerto 3389 con xrdp. Viene **desactivado de serie**, y solo una persona puede activarlo.
-- **Programas de Windows y .NET:** Wine (WoW64) y .NET 10.
+- **Programas de Windows y .NET:** Wine y .NET 10.
 - **Gráficos:** un motor gráfico propio, sobre X11.
 - **Idiomas:** inglés y español desde la primera versión. Las traducciones van con gettext. Lo que leen las máquinas (herramientas, campos JSON) sigue en inglés.
 
@@ -65,19 +72,34 @@ Rhizome OS empieza por el otro lado:
 
 | Paso | Estado |
 |---|---|
-| LFS capítulos 2–4: anfitrión, disco virtual, fuentes (94 archivos verificados) | ✅ |
-| LFS capítulos 5–6: compilador cruzado y herramientas temporales | ✅ |
-| LFS capítulo 7: chroot y herramientas extra | ✅ |
-| LFS capítulo 8: el sistema de verdad (~80 paquetes) | ⏳ en marcha |
-| LFS capítulos 9–11: configuración, kernel, GRUB, primer arranque | ⬜ |
-| Paquetes: dpkg y apt, la base reconstruida como `.deb`, un repositorio firmado | ⬜ |
-| BLFS: certificados, red, X11, Xfce | ⬜ |
+| Imagen base Debian 13: btrfs, UEFI, arranca en Hyper-V | ⬜ la siguiente |
+| Repositorio apt de Rhizome, firmado | ⬜ |
+| Escritorio: X11 y Xfce con aspecto de Windows 11; xrdp, desactivado | ⬜ |
 | `agentd`, la capa de agentes. Primer hito: unas 10 herramientas MCP, sandbox, copia y vuelta atrás, auditoría | ⬜ |
 | Modelo local y afinado | ⬜ |
+| Lo que viene de serie: navegadores, Hermes, herramientas de seguridad | ⬜ |
+| Wine y .NET 10 | ⬜ |
+| Instalador e ISO | ⬜ |
 
-El registro detallado de la construcción y las decisiones está en [ESTADO.md](ESTADO.md).
+Variante experimental desde cero (LFS):
 
-## Construir el sistema base
+| Paso | Estado |
+|---|---|
+| Capítulos 2–4: anfitrión, disco virtual, fuentes (94 archivos verificados) | ✅ |
+| Capítulos 5–6: compilador cruzado y herramientas temporales | ✅ |
+| Capítulo 7: chroot y herramientas extra | ✅ |
+| Capítulo 8: el sistema de verdad (~80 paquetes) | ⏳ en marcha |
+| Capítulos 9–11: configuración, kernel, GRUB, primer arranque | ⬜ |
+
+El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
+
+## La variante experimental desde cero (LFS)
+
+Antes de elegir Debian como base, el sistema se estaba construyendo desde el código fuente con Linux From Scratch.
+Esa construcción sigue como variante experimental: sirve para ver lo pequeño que puede quedar el sistema y cómo encaja cada pieza.
+Las versiones que se publiquen irán sobre Debian.
+
+### Construirla
 
 Se construye desde Windows, dentro de WSL2.
 
@@ -121,8 +143,8 @@ Los tests se ejecutan pero no paran la compilación: su código de salida queda 
 ## Estructura
 
 ```
-ESTADO.md                 registro de la construcción y decisiones
-scripts/
+ESTADO.md                 registro y decisiones
+scripts/                  la variante experimental LFS
   montar-disco.ps1        crea y engancha el disco virtual (Windows, como administrador)
   lfs-disco.sh            monta la partición LFS en WSL
   cap03-fuentes.sh        descarga y verifica las fuentes (capítulo 3)
@@ -133,7 +155,7 @@ scripts/
 ```
 
 Algunas carpetas no van a git:
-- `disco/`, el disco virtual con el sistema entero;
+- `disco/`, los discos virtuales;
 - `logs/`;
 - `libro/`, el libro descargado;
 - `copias/`, las copias de seguridad.
@@ -145,6 +167,7 @@ Algunas carpetas no van a git:
   (ver [scripts/libro/LICENSE-LFS.txt](scripts/libro/LICENSE-LFS.txt)). El libro en sí (CC BY-NC-SA 2.0) no se incluye.
 - **Los paquetes:** cada uno conserva su licencia. Las imágenes que se publiquen irán con su código fuente.
 - **El escritorio:** imita el aspecto de Windows 11 con temas libres y no lleva archivos ni logotipos de Microsoft.
+- Debian es una marca registrada de Software in the Public Interest, Inc. Rhizome OS no está afiliado al proyecto Debian.
 - Linux® es una marca registrada de Linus Torvalds.
 
 ## Contacto

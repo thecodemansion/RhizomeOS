@@ -5,8 +5,12 @@
 An open-source operating system built for AI agents rather than for people typing commands.
 Agents do the work and people supervise.
 
-> **Status: very early.** For now this repository builds the base system, [Linux From Scratch](https://www.linuxfromscratch.org/)
-> 13.1 (systemd), with scripts that automate the book. None of the agent layer described below exists yet: it is the plan.
+Rhizome OS is based on [Debian](https://www.debian.org/) 13 "trixie", as Kali is. Anything packaged for Debian runs on it,
+and Rhizome adds its own packages from its own apt repository.
+
+> **Status: very early.** The Debian base image is the next step. So far this repository holds an experimental build
+> of the base system from source, with [Linux From Scratch](https://www.linuxfromscratch.org/) 13.1 (systemd).
+> None of the agent layer described below exists yet: it is the plan.
 
 ## The idea
 
@@ -30,7 +34,7 @@ Rhizome OS starts from the other end:
 
 | Layer | What it does |
 |---|---|
-| 0. Kernel | Linux with cgroups v2, namespaces, seccomp, Landlock, eBPF and btrfs |
+| 0. Base | Debian 13: the Linux kernel with cgroups v2, namespaces, seccomp, Landlock and eBPF, on btrfs |
 | 1. Tools | Typed tools for agents (MCP, JSON Schema). The shell stays |
 | 2. Agents | Identity, capabilities, sandbox and budget for each agent |
 | 3. Undo | Snapshots before every task, and an audit log |
@@ -43,10 +47,11 @@ Rhizome OS starts from the other end:
 - **Coding agent:** [Hermes Agent](https://hermes-agent.nousresearch.com/) (MIT).
 - **Browsers:**
   - [Lightpanda](https://lightpanda.io/), headless and built for agents;
-  - Firefox and Chromium.
+  - Firefox ESR and Chromium, from Debian.
   - Google Chrome can't be redistributed, so it gets an optional installer.
 - **PDF tools:** pdfcraft.
-- **Security tools:** about 25 essentials, built natively and installed by default, as in Kali (no distro inside the distro):
+- **Security tools:** about 25 essentials, installed natively by default, as in Kali (no distro inside the distro).
+  Most come from Debian's own archive; the rest, such as Metasploit, are packaged in Rhizome's repository.
   - network: nmap, masscan, tcpdump, Wireshark, netcat, socat, arp-scan;
   - web: sqlmap, nikto, ffuf, gobuster, nuclei, ZAP;
   - Wi-Fi: aircrack-ng, hcxdumptool, reaver;
@@ -54,10 +59,12 @@ Rhizome OS starts from the other end:
   - exploitation: Metasploit, Exploit-DB, Impacket, NetExec, Responder.
 
   People use them as they would on Kali. Agents get limits from the kernel itself: a firewall rule per agent lets traffic reach only the declared targets, and exploitation needs approval.
-- **Packages:** apt, with Rhizome's own `.deb` packages from a signed repository. Updates are per package, so nothing
-  needs the whole OS rebuilt, and a snapshot is taken before every upgrade.
+- **Packages:** apt.
+  - Debian's packages come from Debian's mirrors, unchanged.
+  - Rhizome's own packages (the agent layer, Hermes, Lightpanda, the themes, the local model) come from a signed Rhizome repository.
+  - Updates go package by package, so nothing needs the whole OS rebuilt, and a btrfs snapshot is taken before every upgrade.
 - **Remote desktop:** RDP on port 3389 via xrdp. It is **off by default**, and only a person can turn it on.
-- **Windows and .NET programs:** Wine (WoW64) and .NET 10.
+- **Windows and .NET programs:** Wine and .NET 10.
 - **Graphics:** a graphics engine of its own, running on X11.
 - **Languages:** English and Spanish from the first release. Translations use gettext. Machine-facing names (tools, JSON fields) stay in English.
 
@@ -65,19 +72,34 @@ Rhizome OS starts from the other end:
 
 | Step | Status |
 |---|---|
-| LFS chapters 2–4: host, virtual disk, sources (94 files verified) | ✅ |
-| LFS chapters 5–6: cross toolchain and temporary tools | ✅ |
-| LFS chapter 7: chroot and extra tools | ✅ |
-| LFS chapter 8: the real system (~80 packages) | ⏳ in progress |
-| LFS chapters 9–11: configuration, kernel, GRUB, first boot | ⬜ |
-| Packages: dpkg and apt, the base rebuilt as `.deb`, a signed repository | ⬜ |
-| BLFS: certificates, networking, X11, Xfce | ⬜ |
+| Debian 13 base image: btrfs, UEFI, boots in Hyper-V | ⬜ next |
+| Rhizome apt repository, signed | ⬜ |
+| Desktop: X11 and Xfce with a Windows 11 look; xrdp, off | ⬜ |
 | `agentd`, the agent layer. First milestone: about 10 MCP tools, sandbox, snapshot and rollback, audit | ⬜ |
 | Local model and fine-tuning | ⬜ |
+| What ships by default: browsers, Hermes, security tools | ⬜ |
+| Wine and .NET 10 | ⬜ |
+| Installer and ISO | ⬜ |
 
-Detailed build log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
+Experimental from-scratch variant (LFS):
 
-## Building the base system
+| Step | Status |
+|---|---|
+| Chapters 2–4: host, virtual disk, sources (94 files verified) | ✅ |
+| Chapters 5–6: cross toolchain and temporary tools | ✅ |
+| Chapter 7: chroot and extra tools | ✅ |
+| Chapter 8: the real system (~80 packages) | ⏳ in progress |
+| Chapters 9–11: configuration, kernel, GRUB, first boot | ⬜ |
+
+Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
+
+## The experimental from-scratch variant (LFS)
+
+Before Debian was chosen as the base, the system was being built from source with Linux From Scratch.
+That build carries on as an experimental variant: it shows how small the system can get and how every piece fits.
+Releases will be Debian-based.
+
+### Building it
 
 The build runs on Windows, inside WSL2. Script names and comments are in Spanish for now.
 
@@ -121,8 +143,8 @@ Test suites run but don't stop the build; their exit code goes into the log.
 ## Repository layout
 
 ```
-ESTADO.md                 build log and decisions (Spanish)
-scripts/
+ESTADO.md                 log and decisions (Spanish)
+scripts/                  the experimental LFS variant
   montar-disco.ps1        creates and attaches the virtual disk (Windows, elevated)
   lfs-disco.sh            mounts the LFS partition in WSL
   cap03-fuentes.sh        downloads and verifies the sources (chapter 3)
@@ -133,7 +155,7 @@ scripts/
 ```
 
 Some folders are not in git:
-- `disco/`, the virtual disk with the whole system;
+- `disco/`, the virtual disks;
 - `logs/`;
 - `libro/`, the downloaded book;
 - `copias/`, backups.
@@ -145,6 +167,7 @@ Some folders are not in git:
   (see [scripts/libro/LICENSE-LFS.txt](scripts/libro/LICENSE-LFS.txt)). The book itself (CC BY-NC-SA 2.0) is not included.
 - **Packages:** every package keeps its own license. Released images will come with the corresponding source code.
 - **The desktop:** it imitates the look of Windows 11 with free themes and contains no Microsoft files or logos.
+- Debian is a registered trademark of Software in the Public Interest, Inc. Rhizome OS is not affiliated with the Debian project.
 - Linux® is a registered trademark of Linus Torvalds.
 
 ## Contact
