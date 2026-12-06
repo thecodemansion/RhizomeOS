@@ -90,7 +90,8 @@ Experimental from-scratch variant (LFS):
 | Chapter 7: chroot and extra tools | ✅ |
 | Chapter 8: the real system (82 sections, 132 minutes of building) | ✅ |
 | Chapter 9: configuration (hostname `rhizome-????????`, DHCP, English and Spanish) | ✅ |
-| Chapters 10–11: kernel, GRUB, first boot | ⬜ |
+| Chapter 10: Linux 7.1.8 with the book's options, Hyper-V built in and Landlock first; GRUB (BIOS) | ✅ |
+| Chapter 11: os-release, Hyper-V KVP daemon, first boot in Hyper-V | ⬜ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -126,6 +127,9 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
 5. **Build:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/construir.sh 5`, then the same with `6`, `7` and `8`.
    Finished sections are skipped, so after a failure you fix it and run the same command again.
 6. **Configuration (chapter 9):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap09-configuracion.sh`
+7. **Kernel and GRUB (chapter 10):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap10-arranque.sh`
+8. **The end (chapter 11):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap11-fin.sh [codename]`, then
+   `powershell -ExecutionPolicy Bypass -File scripts\lfs-hyperv.ps1` to boot it in Hyper-V.
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
@@ -155,6 +159,9 @@ scripts/                  the experimental LFS variant
   extraer-libro.py        turns the book's HTML into one script per section
   construir.sh            builds chapters 5 to 8
   cap09-configuracion.sh  chapter 9, filled in with Rhizome's choices (hostname, DHCP, languages, root)
+  cap10-arranque.sh       chapter 10: fstab, kernel configuration and build, GRUB
+  cap11-fin.sh            chapter 11: os-release and the Hyper-V KVP daemon
+  lfs-hyperv.ps1          first boot in a Hyper-V generation 1 VM (Windows, elevated)
   libro/                  the extracted commands, indice.tsv and their license
 ```
 
