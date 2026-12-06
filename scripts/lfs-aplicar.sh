@@ -1,14 +1,22 @@
 #!/bin/bash
-# Aplica cambios al LFS ya terminado: monta el disco, ejecuta DENTRO (chroot) los scripts que se le pasen,
-# en orden, y lo desmonta. Cada script deja su log en logs/blfs/.
+# Aplica cambios al LFS ya terminado: monta el disco, hace en orden lo que se le pase y lo desmonta.
+# Cada argumento puede ser:
+#   - un paquete de BLFS (su id en scripts/blfs/libro/indice.tsv, p. ej. «curl»): lo construye
+#     scripts/blfs-paquete.sh;
+#   - un script (p. ej. scripts/blfs/01-bash-inicio.sh): se ejecuta DENTRO (chroot), como root;
+#   - NOMBRE=valor: una variable para los scripts que vienen detrás. Con NOMBRE=@archivo, el valor es
+#     el contenido de ese archivo del anfitrión (como en curl). Así los datos personales (un nombre de
+#     usuario, una clave pública) se pasan al ejecutar y no se escriben en el repositorio.
+# Cada paso deja su log en logs/blfs/ y una línea en logs/progreso.tsv.
 # El disco tiene que estar enganchado a WSL, así que la máquina virtual tiene que estar apagada:
 # lo más cómodo es scripts\lfs-aplicar.ps1, que lo hace todo con un solo permiso de administrador.
-# Uso (como root en WSL): lfs-aplicar.sh scripts/blfs/01-bash-inicio.sh [más scripts...]
+# Uso (como root en WSL): lfs-aplicar.sh curl wget scripts/blfs/02-perfil-d.sh [...]
 set -euo pipefail
 export LFS=/mnt/lfs
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
-[ $# -gt 0 ] || { echo "Uso: lfs-aplicar.sh scripts/blfs/NN-algo.sh [...]"; exit 1; }
+[ $# -gt 0 ] || { echo "Uso: lfs-aplicar.sh <paquete BLFS | scripts/blfs/NN-algo.sh | NOMBRE=valor> [...]"; exit 1; }
 mkdir -p "$AQUI/logs/blfs"
+ENTORNO=()
 
 mountpoint -q $LFS || bash "$AQUI/scripts/lfs-disco.sh"
 mountpoint -q $LFS/dev     || mount --bind /dev $LFS/dev
@@ -16,19 +24,46 @@ mountpoint -q $LFS/dev/pts || mount -t devpts devpts -o gid=5,mode=0620 $LFS/dev
 mountpoint -q $LFS/proc    || mount -t proc proc $LFS/proc
 mountpoint -q $LFS/sys     || mount -t sysfs sysfs $LFS/sys
 mountpoint -q $LFS/run     || mount -t tmpfs tmpfs $LFS/run
+if [ -h $LFS/dev/shm ]; then install -d -m 1777 $LFS$(realpath /dev/shm)
+else mountpoint -q $LFS/dev/shm || mount -t tmpfs -o nosuid,nodev tmpfs $LFS/dev/shm; fi
+# DNS dentro del chroot: el /etc/resolv.conf del LFS apunta a /run/systemd/resolve/stub-resolv.conf
+# (capítulo 9), que en el sistema arrancado escribe systemd-resolved. Aquí /run es un tmpfs vacío,
+# así que se le pone el del anfitrión; desaparece al desmontar.
+mkdir -p $LFS/run/systemd/resolve
+cp -L /etc/resolv.conf $LFS/run/systemd/resolve/stub-resolv.conf
 
-for s in "$@"; do
-    case $s in /*) f=$s ;; *) f=$AQUI/$s ;; esac
-    [ -r "$f" ] || { echo "No encuentro $s"; exit 1; }
-    log=$AQUI/logs/blfs/$(basename "$f" .sh).log
+for a in "$@"; do
+    if [[ $a =~ ^[A-Z_][A-Z0-9_]*= ]]; then
+        nombre=${a%%=*}; valor=${a#*=}
+        if [[ $valor == @* ]]; then valor=$(< "${valor#@}"); fi
+        ENTORNO+=("$nombre=$valor")
+        echo "== variable $nombre para los scripts siguientes"
+        continue
+    fi
+    case $a in /*) f=$a ;; *) f=$AQUI/$a ;; esac
+    if [ -f "$f" ]; then
+        tipo=script; nom=$(basename "$f" .sh)
+    elif awk -F'\t' -v id="$a" '$1 == id {e=1} END {exit !e}' "$AQUI/scripts/blfs/libro/indice.tsv"; then
+        tipo=paquete; nom=$a
+    else
+        echo "«$a» no es un script ni un paquete de scripts/blfs/libro/indice.tsv"; umount -R $LFS; exit 1
+    fi
+    log=$AQUI/logs/blfs/$nom.log
     ini=$(date +%s)
-    echo "== $(date '+%F %T') $(basename "$f")" | tee -a "$log"
-    if chroot "$LFS" /usr/bin/env -i HOME=/root TERM=xterm PATH=/usr/bin:/usr/sbin \
-           /bin/bash -euo pipefail < "$f" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi
-    printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" BLFS "$(basename "$f" .sh)" "$estado" \
+    echo "== $(date '+%F %T') $nom ($tipo)" | tee -a "$log"
+    if [ $tipo = paquete ]; then
+        if bash "$AQUI/scripts/blfs-paquete.sh" "$a" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi
+    else
+        if chroot "$LFS" /usr/bin/env -i HOME=/root TERM=xterm PATH=/usr/bin:/usr/sbin "${ENTORNO[@]}" \
+               /bin/bash -euo pipefail < "$f" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" BLFS "$nom" "$estado" \
         "$(( $(date +%s) - ini ))" >> "$AQUI/logs/progreso.tsv"
-    echo "== $(basename "$f"): $estado"
-    [ $estado = OK ] || { umount -R $LFS; exit 1; }
+    echo "== $nom: $estado"
+    if [ $estado != OK ]; then
+        echo "----- últimas líneas de logs/blfs/$nom.log -----"; tail -30 "$log"
+        umount -R $LFS; exit 1
+    fi
 done
 
 umount -R $LFS

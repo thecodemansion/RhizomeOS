@@ -1,8 +1,9 @@
-# Aplica scripts al LFS en un solo paso y con un solo permiso de administrador (UAC):
+# Aplica cambios al LFS en un solo paso y con un solo permiso de administrador (UAC):
 #   1. apaga la maquina virtual "Rhizome LFS" (apagado ordenado, como el boton Apagar de Hyper-V);
-#   2. engancha su disco a WSL y ejecuta dentro, con scripts/lfs-aplicar.sh, los scripts indicados;
+#   2. engancha su disco a WSL y hace, con scripts/lfs-aplicar.sh, lo indicado: paquetes de BLFS
+#      (curl, wget...), scripts (scripts/blfs/NN-algo.sh) y variables NOMBRE=valor para los scripts;
 #   3. suelta el disco y vuelve a arrancar la maquina, esperando a que diga su nombre y su IP.
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1 scripts/blfs/01-bash-inicio.sh [...]
+# Uso:  powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1 curl wget scripts/blfs/02-perfil-d.sh [...]
 param([switch]$Elevado, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Scripts)
 
 $base = Split-Path -Parent $PSScriptRoot
@@ -10,7 +11,7 @@ $vhdx = Join-Path $base 'disco\lfs.vhdx'
 $log  = Join-Path $base 'logs\lfs-aplicar.log'
 $distro = 'Ubuntu-24.04'
 $vm = 'Rhizome LFS'
-if (-not $Scripts) { Write-Error 'Uso: lfs-aplicar.ps1 scripts/blfs/NN-algo.sh [...]'; exit 1 }
+if (-not $Scripts) { Write-Error 'Uso: lfs-aplicar.ps1 <paquete BLFS | scripts/blfs/NN-algo.sh | NOMBRE=valor> [...]'; exit 1 }
 
 $yo = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 $esAdmin = $yo.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

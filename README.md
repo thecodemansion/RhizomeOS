@@ -92,6 +92,7 @@ Experimental from-scratch variant (LFS):
 | Chapter 9: configuration (hostname `rhizome-????????`, DHCP, English and Spanish) | ✅ |
 | Chapter 10: Linux 7.1.8 with the book's options, Hyper-V built in and Landlock first; GRUB (BIOS) | ✅ |
 | Chapter 11: first boot in Hyper-V — **Rhizome OS 0.1 "tessera"** booted in 16 seconds, with its own `rhizome-xxxxxxxx` name and DHCP | ✅ |
+| After the book (BLFS): bash startup files with `ll`; certificates, curl and wget; OpenSSH, keys only and never as root | ✅ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -130,6 +131,12 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
 7. **Kernel and GRUB (chapter 10):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap10-arranque.sh`
 8. **The end (chapter 11):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap11-fin.sh [codename]`, then
    `powershell -ExecutionPolicy Bypass -File scripts\lfs-hyperv.ps1` to boot it in Hyper-V.
+9. **After the book (BLFS):** `powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1`, followed by what to
+   apply, in order. It shuts the VM down, applies it and boots the VM again, with one UAC prompt. Done so far:
+   ```
+   scripts/blfs/01-bash-inicio.sh libtasn1 p11-kit make-ca scripts/blfs/02-perfil-d.sh libunistring libidn2 libpsl
+   curl wget openssh USUARIO=<user> CLAVE_SSH=@/mnt/c/Users/<user>/.ssh/id_ed25519.pub scripts/blfs/03-usuario.sh
+   ```
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
@@ -146,6 +153,11 @@ into `scripts/libro/`, plus an index, `indice.tsv`.
 Each exception has its reason next to it, in `modo_de()`, `quitar_bloques()` and `reemplazos()`. Exceptions are blocks that are not meant to run, interactive steps and placeholders such as the time zone.
 Test suites run but don't stop the build; their exit code goes into the log.
 
+BLFS works the same way: `scripts/extraer-blfs.py` writes one script per package into `scripts/blfs/libro/`, and
+`blfs-paquete.sh` downloads the package on the host, checks its MD5 and builds it in the chroot. Its exceptions are in
+`quitar_bloques()` and `despues_de()`. BLFS test suites are not run, because the book leaves them optional. Instead,
+each package is checked to work: curl and wget over HTTPS, `sshd -t`…
+
 ## Repository layout
 
 ```
@@ -157,13 +169,17 @@ scripts/                  the experimental LFS variant
   cap03-fuentes.sh        downloads and verifies the sources (chapter 3)
   cap04-preparacion.sh    directories and the lfs user (chapter 4)
   extraer-libro.py        turns the book's HTML into one script per section
+  extraer-blfs.py         the same for the BLFS book: one script per package
   construir.sh            builds chapters 5 to 8
   cap09-configuracion.sh  chapter 9, filled in with Rhizome's choices (hostname, DHCP, languages, root)
   cap10-arranque.sh       chapter 10: fstab, kernel configuration and build, GRUB
   cap11-fin.sh            chapter 11: os-release and the Hyper-V KVP daemon
   lfs-hyperv.ps1          first boot in a Hyper-V generation 1 VM (Windows, elevated)
   lfs-aplicar.ps1/.sh     applies BLFS scripts to the finished system: VM off, run in chroot, VM on (one UAC)
-  blfs/                   after the book, one script per change (01: bash startup files, `ll` = `ls -l`)
+  blfs-paquete.sh         downloads and builds one BLFS package inside the system
+  blfs/                   after the book, one script per change (01 bash startup files, `ll` = `ls -l`;
+                          02 /etc/profile.d; 03 the user who logs in over SSH)
+  blfs/libro/             the commands extracted from BLFS, indice.tsv and their license
   libro/                  the extracted commands, indice.tsv and their license
 ```
 
@@ -178,6 +194,8 @@ Some folders are not in git:
 - **Rhizome OS's own code:** the license has not been chosen yet.
 - **`scripts/libro/`:** these commands are extracted from *Linux From Scratch*, © 1999–2026 Gerard Beekmans, under the MIT License
   (see [scripts/libro/LICENSE-LFS.txt](scripts/libro/LICENSE-LFS.txt)). The book itself (CC BY-NC-SA 2.0) is not included.
+- **`scripts/blfs/libro/`:** the same, from *Beyond Linux From Scratch*, © 1999–2026 The BLFS Development Team, under the MIT
+  License (see [scripts/blfs/libro/LICENSE-BLFS.txt](scripts/blfs/libro/LICENSE-BLFS.txt)). The book is not included either.
 - **Packages:** every package keeps its own license. Released images will come with the corresponding source code.
 - **The desktop:** it imitates the look of Windows 11 with free themes and contains no Microsoft files or logos.
 - Debian is a registered trademark of Software in the Public Interest, Inc. Rhizome OS is not affiliated with the Debian project.

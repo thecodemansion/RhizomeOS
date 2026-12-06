@@ -103,7 +103,8 @@ Sin GPU en la máquina virtual, el 3D va por CPU (llvmpipe). Por eso los juegos 
 ## Variante experimental: Linux From Scratch
 
 Libro **LFS 13.1, variante systemd** (`libro/`): GCC 16.2.0 · glibc 2.44 · Linux 7.1.8 · systemd 261.2 · binutils 2.47.
-Se termina para aprender y como variante «from scratch». Su plan de BLFS queda aparcado.
+Se termina para aprender y como variante «from scratch». El usuario quiere seguir con ella y con BLFS antes que con Debian
+(06-12-2026): es lo didáctico, y el sistema se monta pieza a pieza.
 
 | Qué | Dónde |
 |---|---|
@@ -112,12 +113,13 @@ Se termina para aprender y como variante «from scratch». Su plan de BLFS queda
 | Código fuente de los paquetes | dentro del disco, `/mnt/lfs/sources` |
 | Libro (HTML, PDF, wget-list, md5sums) | `libro/` |
 | Comandos sacados del libro, uno por sección | `scripts/libro/*.sh` + `scripts/libro/indice.tsv` |
+| Lo mismo del libro BLFS, uno por paquete | `scripts/blfs/libro/*.sh` + `indice.tsv` (`scripts/extraer-blfs.py`) |
 | Logs de cada paquete | `logs/capNN/` · resumen y tiempos en `logs/progreso.tsv` |
 
 `disco/`, `logs/`, `libro/` y `copias/` están en `.gitignore`.
 
-**Entrar en el sistema:** Administrador de Hyper-V → «Rhizome LFS» → Conectar. Usuario `root`, contraseña `toor`:
-pide cambiarla al entrar. Teclado español.
+**Entrar en el sistema:** Administrador de Hyper-V → «Rhizome LFS» → Conectar. Usuario `root`; la contraseña inicial,
+`toor`, ya la cambió el usuario, y la nueva no se apunta en ningún sitio. Teclado español. Por la red, con SSH: ver BLFS 03.
 
 **Cómo retomarlo** (para compilar más cosas, la VM tiene que estar apagada: el disco no puede estar a la vez en WSL y en Hyper-V):
 1. Enganchar el disco (tras reiniciar el PC; pide permiso de administrador):
@@ -143,15 +145,30 @@ Si WSL apaga la distro, el montaje de `/mnt/lfs` se pierde, pero los scripts lo 
 
 ### Después del libro: BLFS
 
-Cada cambio es un script en `scripts/blfs/` que se ejecuta **dentro** del LFS. Se aplica con la máquina encendida o
-apagada, de una vez y con un solo UAC:
-`powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1 scripts/blfs/NN-algo.sh`. El script apaga la VM de
-forma ordenada, engancha el disco a WSL, ejecuta el cambio con `scripts/lfs-aplicar.sh` (logs en `logs/blfs/`), suelta
-el disco y vuelve a arrancarla. Si algo falla, la VM se queda apagada.
+Libro **BLFS 13.1-systemd** (`libro/blfs/`). Igual que con el LFS, los comandos no se copian a mano:
+`scripts/extraer-blfs.py` saca cada paquete a `scripts/blfs/libro/<id>.sh` (con URL, MD5 y dependencias en la cabecera) y
+a `indice.tsv`. Todo se aplica con la VM encendida o apagada, de una vez y con un solo UAC:
+`powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1 <lo que sea, en orden>`. Apaga la VM de forma ordenada,
+engancha el disco a WSL, lo aplica con `scripts/lfs-aplicar.sh` (logs en `logs/blfs/`), suelta el disco y la vuelve a
+arrancar. Si algo falla, la VM se queda apagada. Cada argumento es:
+- **un paquete** (`curl`): `scripts/blfs-paquete.sh` lo descarga desde el anfitrión (el LFS aún no tenía curl ni wget),
+  comprueba el MD5 del libro y lo compila en el chroot. Lo que no sale tal cual del libro está en `quitar_bloques()` y
+  `despues_de()`, con su porqué. Los tests no se pasan (en BLFS van en el texto y son opcionales); en su lugar,
+  `despues_de()` prueba que lo instalado funciona;
+- **un script** (`scripts/blfs/NN-algo.sh`), que se ejecuta dentro como root;
+- **`NOMBRE=valor`**, una variable para los scripts que vienen detrás (con `@ruta`, el contenido de ese archivo de Windows).
+  Así lo personal (el nombre del usuario, su clave pública) se da al ejecutar y no queda en el repositorio.
+
+Dentro del chroot, `/etc/resolv.conf` apunta a `/run/systemd/resolve/stub-resolv.conf`, y `/run` está vacío: `lfs-aplicar.sh`
+pone ahí el del anfitrión para que haya DNS (lo necesita `make-ca -g`). Desaparece al desmontar.
 
 | # | Qué | Estado |
 |---|---|---|
 | 01 | «The Bash Shell Startup Files»: `/etc/bashrc` con **`alias ll='ls -l'`** (lo pidió el usuario), `~/.bash_profile` → `~/.bashrc` → `/etc/bashrc` en `/etc/skel` y en `/root` | ✅ 06-12-2026. En Debian va en `/etc/bash.bashrc` (`debian/d4-configuracion.sh`) |
+| Paso 1 | **Certificados, curl y wget**: libtasn1 4.21.0, p11-kit 0.26.5, make-ca 1.16.1, libunistring 1.4.2, libidn2 2.3.8, libpsl 0.23.3, curl 8.21.0 y wget 1.25.0 | ✅ 06-12-2026, 2,5 min. `make-ca -g` bajó el `certdata.txt` de Mozilla (lo descarga con `openssl s_client`, sin curl): 167 certificados en `/etc/ssl/certs`, 113 raíces en `ca-bundle.crt`, y `update-pki.timer` (semanal) activado. curl y wget, comprobados por HTTPS verificando el certificado. De make-ca no se ejecutan los bloques 5 y 6 (ejemplos con CAcert y con una CA inventada) ni el 7 (un `export` de una sola sesión) |
+| 02 | `/etc/profile` carga `/etc/profile.d/*.sh`, como el de BLFS | ✅ Hace falta para `pythoncerts.sh` de make-ca (pip usa el almacén del sistema). Efecto secundario: ahora también se cargan los dos que ya traía systemd 261, `70-systemd-shell-extra.sh` y `80-systemd-osc-context.sh` (este último manda al terminal secuencias OSC con el contexto: usuario, máquina, directorio) |
+| Paso 2 | **OpenSSH 10.5p1** con el `sshd.service` de blfs-systemd-units. Decisión: **solo con clave y root nunca** (`PermitRootLogin no`, `PasswordAuthentication no`, `KbdInteractiveAuthentication no`, bloques 4 y 6 del libro) | ✅ 06-12-2026. Sin PAM (bloque 7), porque el LFS no tiene Linux-PAM. Las claves de máquina las creó `make install` dentro del chroot: en una imagen para clonar habría que crearlas en el primer arranque |
+| 03 | El primer usuario normal, el que entra por SSH: `USUARIO=<nombre> CLAVE_SSH=@<su .pub> scripts/blfs/03-usuario.sh` | ✅ Con el nombre de Windows del usuario (el cliente SSH de Windows lo usa por defecto) y su clave ed25519 de Windows; el nombre no está en el repositorio. Sin contraseña: `*` en `/etc/shadow` (con `!`, sshd sin PAM lo toma por bloqueado y rechaza también la clave). Para ser root, `su -`. Comprobado desde Windows: entra con `ssh <usuario>@rhizome-49595f23.mshome.net` (el Default Switch de Hyper-V da el nombre por DNS); root, rechazado aunque tenga la clave; el servidor solo ofrece `publickey` |
 
 ## Decisiones y cambios fuera de esta carpeta
 
