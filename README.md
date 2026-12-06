@@ -46,7 +46,16 @@ Rhizome OS starts from the other end:
   - Firefox and Chromium.
   - Google Chrome can't be redistributed, so it gets an optional installer.
 - **PDF tools:** pdfcraft.
-- **Security tools:** the Kali Linux tools in an isolated container. Agents can only target addresses declared in a scope, and exploitation needs approval.
+- **Security tools:** about 25 essentials, built natively and installed by default, as in Kali (no distro inside the distro):
+  - network: nmap, masscan, tcpdump, Wireshark, netcat, socat, arp-scan;
+  - web: sqlmap, nikto, ffuf, gobuster, nuclei, ZAP;
+  - Wi-Fi: aircrack-ng, hcxdumptool, reaver;
+  - passwords: John the Ripper, hashcat, hydra;
+  - exploitation: Metasploit, Exploit-DB, Impacket, NetExec, Responder.
+
+  People use them as they would on Kali. Agents get limits from the kernel itself: a firewall rule per agent lets traffic reach only the declared targets, and exploitation needs approval.
+- **Packages:** apt, with Rhizome's own `.deb` packages from a signed repository. Updates are per package, so nothing
+  needs the whole OS rebuilt, and a snapshot is taken before every upgrade.
 - **Remote desktop:** RDP on port 3389 via xrdp. It is **off by default**, and only a person can turn it on.
 - **Windows and .NET programs:** Wine (WoW64) and .NET 10.
 - **Graphics:** a graphics engine of its own, running on X11.
@@ -61,6 +70,7 @@ Rhizome OS starts from the other end:
 | LFS chapter 7: chroot and extra tools | ✅ |
 | LFS chapter 8: the real system (~80 packages) | ⏳ in progress |
 | LFS chapters 9–11: configuration, kernel, GRUB, first boot | ⬜ |
+| Packages: dpkg and apt, the base rebuilt as `.deb`, a signed repository | ⬜ |
 | BLFS: certificates, networking, X11, Xfce | ⬜ |
 | `agentd`, the agent layer. First milestone: about 10 MCP tools, sandbox, snapshot and rollback, audit | ⬜ |
 | Local model and fine-tuning | ⬜ |

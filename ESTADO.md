@@ -39,7 +39,7 @@ pero los scripts lo vuelven a montar solos.
 | 6 | Herramientas temporales | ✅ 13 min |
 | 7 | Entrar en chroot y herramientas extra | ✅ Copia del sistema temporal en `copias/lfs-temp-tools-13.1-systemd.tar.xz` |
 | 8 | El sistema de verdad (~80 paquetes) | ⏳ `construir.sh 8`, con tests que no paran la compilación (su código queda en el log). Se paró en 8.23 GMP: el extractor había cogido como comando una nota solo para 32 bits (`ABI=32 ./configure ...`); ya está quitada en `quitar_bloques` |
-| 9 | Configuración (red, reloj, consola, locale) | ⬜ hay que decidir hostname, red, zona horaria |
+| 9 | Configuración (red, reloj, consola, locale) | ⬜ preparado en `scripts/cap09-configuracion.sh` (sin ejecutar todavía): hostname `rhizome-????????`, DHCP, `es_ES.UTF-8` + teclado `es`, root `toor` caducada |
 | 10 | fstab, kernel y GRUB | ⬜ |
 | 11 | Arrancarlo | ⬜ en Hyper-V (el VHDX tal cual) o VirtualBox (convertido) |
 
@@ -56,6 +56,21 @@ Decidido el 06-12-2026: **el sistema gráfico será X11**. Con él funcionan Win
 | D | .NET 10 | Runtime o SDK oficial de Microsoft, más ICU. Ojo: LFS 13.1 trae OpenSSL 4.0, así que hay que comprobar que .NET lo reconoce (si no, OpenSSL 3 al lado) |
 | E | Wine | 64 y 32 bits con el modo WoW64, sin multilib. Compilador de PE: el clang del LLVM de la fase C, o mingw-w64 |
 | F | Motor gráfico propio | Programa X11 (Xlib/XCB): ventana + teclado/ratón de X11; pinta por software (XShm) u OpenGL (Mesa). Lenguaje por decidir |
+
+### Paquetes: apt con repositorio propio (decidido el 06-12-2026)
+
+El usuario quiere **apt**, con los paquetes en su servidor, para distribuir actualizaciones sin recompilar el SO entero.
+
+- **Formato:** `.deb` propios de Rhizome, instalados con dpkg y apt compilados desde sus fuentes. No sirven los paquetes de Debian: tienen otras versiones de bibliotecas.
+- **Receta por paquete:** el script de su sección (los de `scripts/libro/` sirven de base) instala en una carpeta aparte con `make DESTDIR=…`. Después se añade `DEBIAN/control` (nombre, versión tipo `2.44-1rhizome1`, dependencias) y se empaqueta con `dpkg-deb --build`.
+- **Servidor:** un repositorio apt normal, archivos estáticos (`dists/`, `pool/`) servidos por nginx, generado con reprepro o aptly y **firmado con una clave GPG**. Los equipos hacen `apt update && apt upgrade`.
+- **Actualizar** es recompilar solo el paquete que cambia, subirlo y firmar.
+- **Encaja con «todo se deshace»:** un hook de apt hace un snapshot btrfs antes de cada `apt upgrade`, y si algo se rompe se vuelve atrás.
+- **El orden:**
+  1. Este LFS, compilado sin gestor de paquetes (sección 8.2 saltada), queda como **máquina de compilar**.
+  2. En cuanto arranque, se compilan dpkg y apt.
+  3. Se reconstruye la base como `.deb`. Unas 80 recetas, una o dos horas de máquina.
+  4. A partir de ahí, todo lo de BLFS y lo propio sale ya como paquete.
 
 ## La visión (06-12-2026)
 
@@ -95,7 +110,7 @@ Lo que el usuario quiere que venga de serie para los agentes (pedido el 06-12-20
 | Chromium | Chrome abierto (BSD) | Google Chrome no se puede redistribuir: va Chromium, y Chrome con un instalador que lo baja de Google |
 | pdfcraft | Herramientas de PDF | Por confirmar cuál: storytold/pdfcraft (Rust, CLI) o PDFCraftTool/pdfcraft (web, MIT). Revisar la licencia |
 | Escritorio remoto (RDP, puerto 3389) | xrdp + xorgxrdp (abiertos), para conectarse desde el Escritorio remoto de Windows | **Desactivado de serie**: el servicio no arranca hasta que una persona lo activa en Configuración. Ningún agente puede activarlo. Solo red local o VPN, con fail2ban. Con el mismo xrdp por hv_sock sale la «sesión mejorada» de Hyper-V (portapapeles, resolución): hay que meter `CONFIG_HYPERV_VSOCKETS` en el kernel |
-| Herramientas de Kali | nmap, metasploit, sqlmap, hydra, john, hashcat, wireshark, nuclei… | Un contenedor Kali (systemd-nspawn o podman) aislado, que solo ataca objetivos de un «scope» declarado, con aprobación y auditoría. Burp es propietario: no va |
+| Herramientas de seguridad, «como Kali» | Unas 25, compiladas nativas y de serie (no un Kali dentro: el usuario lo descartó el 06-12-2026, «una chapuza como una catedral»). Red: nmap, masscan, tcpdump, Wireshark/tshark, netcat, socat, arp-scan. Web: sqlmap, nikto, ffuf, gobuster, nuclei, ZAP. Wifi: aircrack-ng, hcxdumptool/hcxtools, reaver. Contraseñas: john (jumbo), hashcat, hydra, SecLists. Explotación/AD: metasploit, exploitdb (searchsploit), impacket, netexec, Responder | La persona las usa como en Kali. Los agentes, con límites del propio kernel y sin contenedor: cada agente en su cgroup, una regla nftables por cgroup que solo deja salir a los objetivos declarados, Landlock para los archivos y CAP_NET_RAW solo en ese servicio (sin setuid). Hace falta Go (ffuf, gobuster, nuclei), Ruby + PostgreSQL (metasploit) y Java (ZAP). Burp es propietario: va ZAP. Wifi: en Hyper-V no hay wifi ni USB, solo sirve en máquina real |
 
 Sin GPU en la máquina virtual, el 3D va por CPU (llvmpipe o el rasterizador del motor). Por eso los juegos de Windows con DirectX no son viables ahí.
 

@@ -46,7 +46,16 @@ Rhizome OS empieza por el otro lado:
   - Firefox y Chromium.
   - Google Chrome no se puede redistribuir, así que tendrá un instalador opcional.
 - **Herramientas de PDF:** pdfcraft.
-- **Herramientas de seguridad:** las de Kali Linux, en un contenedor aislado. Los agentes solo pueden atacar las direcciones declaradas como objetivos, y explotar un fallo necesita aprobación.
+- **Herramientas de seguridad:** unas 25 básicas, compiladas nativas y de serie, como en Kali (nada de una distro dentro de otra):
+  - red: nmap, masscan, tcpdump, Wireshark, netcat, socat, arp-scan;
+  - web: sqlmap, nikto, ffuf, gobuster, nuclei, ZAP;
+  - wifi: aircrack-ng, hcxdumptool, reaver;
+  - contraseñas: John the Ripper, hashcat, hydra;
+  - explotación: Metasploit, Exploit-DB, Impacket, NetExec, Responder.
+
+  Las personas las usan como en Kali. Los agentes tienen límites del propio kernel: una regla de cortafuegos por agente solo deja llegar a los objetivos declarados, y explotar un fallo necesita aprobación.
+- **Paquetes:** apt, con paquetes `.deb` propios de Rhizome desde un repositorio firmado. Se actualiza paquete a paquete,
+  sin recompilar el sistema entero, y antes de cada actualización se hace una copia instantánea.
 - **Escritorio remoto:** RDP en el puerto 3389 con xrdp. Viene **desactivado de serie**, y solo una persona puede activarlo.
 - **Programas de Windows y .NET:** Wine (WoW64) y .NET 10.
 - **Gráficos:** un motor gráfico propio, sobre X11.
@@ -61,6 +70,7 @@ Rhizome OS empieza por el otro lado:
 | LFS capítulo 7: chroot y herramientas extra | ✅ |
 | LFS capítulo 8: el sistema de verdad (~80 paquetes) | ⏳ en marcha |
 | LFS capítulos 9–11: configuración, kernel, GRUB, primer arranque | ⬜ |
+| Paquetes: dpkg y apt, la base reconstruida como `.deb`, un repositorio firmado | ⬜ |
 | BLFS: certificados, red, X11, Xfce | ⬜ |
 | `agentd`, la capa de agentes. Primer hito: unas 10 herramientas MCP, sandbox, copia y vuelta atrás, auditoría | ⬜ |
 | Modelo local y afinado | ⬜ |
