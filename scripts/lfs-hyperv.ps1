@@ -55,6 +55,11 @@ try {
         $nueva = @{ Name = $vm; Generation = 1; MemoryStartupBytes = 4GB; VHDPath = $vhdx }
         if ($sw) { $nueva.SwitchName = $sw.Name }
         New-VM @nueva | Out-Null
+        # Memoria fija: con la dinamica, Hyper-V le quita al invitado la RAM que no usa (hv_balloon) y se
+        # queda en 600 MB. glycin limita la memoria de cada decodificador de imagenes al 80 % de la libre
+        # menos 200 MB, asi que con la VM encogida el limite se queda en casi nada: xfce4-session aborto y
+        # xfwm4 se quedo colgado con la pantalla en negro (06-12-2026)
+        Set-VMMemory -VMName $vm -DynamicMemoryEnabled $false -StartupBytes 4GB
         Set-VMProcessor -VMName $vm -Count 4
         Set-VM -Name $vm -AutomaticCheckpointsEnabled $false
         Apunta "Maquina virtual creada: $vm (1.a generacion, BIOS, 4 GB, 4 CPU, red: $($sw.Name))"

@@ -206,6 +206,17 @@ lo que se deja corriendo desde una conexión SSH, aunque sea con `nohup` o `sets
 pasaba porque no había sesiones de logind. Para Rhizome está bien así: lo que tenga que seguir vivo (los agentes) irá
 como servicio de systemd, no como resto de una sesión. Si hiciera falta para un usuario, `loginctl enable-linger`.
 
+**La VM, con memoria fija de 4 GB** (06-12-2026). El primer `startxfce4` en la consola de verdad se cerró al segundo
+(xfce4-session abortó) y el segundo se quedó en negro. La VM tenía la **memoria dinámica** de Hyper-V activada (mínimo
+512 MB): arrancaba con 4 GB, pero Hyper-V le quitaba la que no usaba (`hv_balloon`) y la dejaba en unos 600 MB.
+glycin limita la memoria de cada decodificador de imágenes al 80 % de la libre (más el swap libre) menos 200 MB, así que
+con la VM encogida el límite se quedaba en 150 MB o en nada. Por eso libwnck no pudo cargar su icono por defecto y
+abortó xfce4-session entero (`assertion failed: (base)`, sacado del volcado con `coredumpctl`), y xfwm4 se quedó
+esperando a un decodificador atascado al 100 % de CPU. Con memoria fija (`Set-VMMemory -DynamicMemoryEnabled $false`,
+ya en `lfs-hyperv.ps1` para las VM nuevas), el escritorio sale en la consola. Para probar glycin no valen
+`gdk-pixbuf-csource` ni los generadores de miniaturas, porque gdk-pixbuf no usa la caja en ellos; vale un programa que
+abra la imagen con `gdk_pixbuf_new_from_file`.
+
 **Lo siguiente, hacia Xfce con aspecto de Windows 11** (el plan de `dependencias-blfs.py` para `xfce4-session` y compañía
 son 129 paquetes; la fase A eran los primeros 54):
 - ~~Fase B~~: la pila de GTK 3. Hecha (arriba).
@@ -217,7 +228,11 @@ son 129 paquetes; la fase A eran los primeros 54):
   Linux-PAM, que LightDM exige, ya está (fase C). **Decisión pendiente:** el usuario no tiene contraseña (`*`: solo
   entra con su clave SSH), así que para el escritorio necesitará una contraseña o la entrada automática de LightDM.
   Con PAM, `passwd` exige contraseñas de 8 letras o más que no estén en el diccionario de cracklib. De paso: ocultar
-  del menú «Vte App», el terminal de ejemplo que instala VTE, y quizá el diccionario de aspell en español.
+  del menú «Vte App», el terminal de ejemplo que instala VTE, y quizá el diccionario de aspell en español. También:
+  **swap** (glycin cuenta el swap libre, y un escritorio con 4 GB lo agradece) y pasarle `DISPLAY` y `XAUTHORITY` a
+  systemd al entrar (`dbus-update-activation-environment --systemd`): el xinitrc de Xfce no los pasa, y los servicios
+  que arranca systemd para la sesión, como `xfce4-notifyd.service`, fallan con «cannot open display». Ahora no se nota
+  porque xfce4-session arranca su propio notifyd.
 
 ## Decisiones y cambios fuera de esta carpeta
 
