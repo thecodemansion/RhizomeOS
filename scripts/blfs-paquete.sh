@@ -1,6 +1,7 @@
 #!/bin/bash
 # Construye UN paquete de BLFS dentro del LFS ya terminado, con los comandos sacados del libro
 # (scripts/blfs/libro/<id>.sh, que escribe scripts/extraer-blfs.py). Es el «construir.sh» de BLFS.
+# Los paquetes que el libro no trae tienen receta propia, con el mismo formato, en scripts/blfs/propios/.
 # Lo llama scripts/lfs-aplicar.sh con el disco ya montado en /mnt/lfs y los sistemas de archivos
 # virtuales del kernel también (/dev, /proc, /sys, /run).
 #
@@ -21,10 +22,10 @@
 set -uo pipefail
 export LFS=/mnt/lfs
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
-LIBRO=$AQUI/scripts/blfs/libro
+CATALOGOS="$AQUI/scripts/blfs/libro $AQUI/scripts/blfs/propios"   # el libro y las recetas propias
 FUENTES=$LFS/sources/blfs
 NPROC=$(nproc)
-ID=${1:?Uso: blfs-paquete.sh <id> (uno de scripts/blfs/libro/indice.tsv)}
+ID=${1:?Uso: blfs-paquete.sh <id> (uno de scripts/blfs/libro/indice.tsv o scripts/blfs/propios/indice.tsv)}
 SECO=${SECO:-}
 
 # ---------------------------------------------------------------------------------------
@@ -38,6 +39,7 @@ quitar_bloques() {
                                   #   (la clave del usuario la pone scripts/blfs/03-usuario.sh);
                                   #   7: PAM, y el LFS no tiene Linux-PAM;
                                   #   8: «make install-sshd» va en la carpeta de blfs-systemd-units: despues_de()
+        sudo)    echo 5 ;;        # 5: /etc/pam.d/sudo, solo si hay Linux-PAM (sin él, sudo mira /etc/shadow)
     esac
 }
 
@@ -71,6 +73,21 @@ wget -q -O /dev/null https://www.kernel.org/ && echo "  https://www.kernel.org/:
 wget --version | head -1
 EOF
         ;;
+        nftables) cat << 'EOF'
+echo "== Comprobación"
+nft -V | sed 's/^/  /'
+echo "  unidad: $(ls /usr/lib/systemd/system/nftables.service)"
+EOF
+        ;;
+        sudo) cat << 'EOF'
+# El bloque 4 del libro crea 00-sudo con «cat >», que lo deja en 644. sudo lo acepta (solo rechaza lo que otros
+# pueden escribir), pero lo correcto para sudoers es 440, solo lectura, y «visudo -c» lo exige.
+chmod 440 /etc/sudoers.d/00-sudo
+echo "== Comprobación"
+sudo -V | head -1
+visudo -c
+EOF
+        ;;
         openssh) cat << 'EOF'
 echo "== La unidad de systemd del libro (blfs-systemd-units): sshd.service, activada"
 cd /sources/blfs
@@ -90,8 +107,12 @@ EOF
 # ---------------------------------------------------------------------------------------
 
 [ -n "$SECO" ] || mountpoint -q $LFS/proc || { echo "El LFS no está montado: esto se llama desde scripts/lfs-aplicar.sh"; exit 1; }
-fila=$(awk -F'\t' -v id="$ID" '$1 == id' "$LIBRO/indice.tsv")
-[ -n "$fila" ] || { echo "«$ID» no está en scripts/blfs/libro/indice.tsv: sácalo antes con extraer-blfs.py"; exit 1; }
+fila=
+for LIBRO in $CATALOGOS; do
+    fila=$(awk -F'\t' -v id="$ID" '$1 == id' "$LIBRO/indice.tsv")
+    [ -n "$fila" ] && break
+done
+[ -n "$fila" ] || { echo "«$ID» no está ni en scripts/blfs/libro/ (sácalo con extraer-blfs.py) ni en scripts/blfs/propios/"; exit 1; }
 IFS=$'\t' read -r _ titulo url md5 _ _ _ <<< "$fila"
 if [ -z "$SECO" ] && [ -e "$LFS/sources/.hecho/blfs-$ID" ]; then echo "= $titulo (ya hecho)"; exit 0; fi
 if [ -n "$SECO" ]; then RUNDIR=/tmp/blfs-seco; else RUNDIR=$LFS/sources/.run; mkdir -p "$FUENTES" $LFS/sources/.hecho; fi

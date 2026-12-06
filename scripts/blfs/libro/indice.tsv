@@ -7,3 +7,6 @@ libpsl	libpsl-0.23.3	https://github.com/rockdaboot/libpsl/releases/download/0.23
 curl	cURL-8.21.0	https://curl.se/download/curl-8.21.0.tar.xz	230131079987135cbe1eadb77a04af57	-	libpsl-0.23.3, make-ca-1.16.1	2
 wget	Wget-1.25.0	https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz	c70ba58b36f944e8ba1d655ace552881	-	libpsl-0.23.3, make-ca-1.16.1	3
 openssh	OpenSSH-10.5p1	https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz	a95119f402dfa0166c9dd1237239085c	-	-	8
+libmnl	libmnl-1.0.5	https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2	0bbb70573119ec5d49435114583e7a49	-	-	2
+jansson	Jansson-2.15.1	https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2	d78dc70210ed2052fe1f97cf3fd3ed72	-	-	2
+sudo	Sudo-1.9.17p2	https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz	dcbf46f739ae06b076e1a11cbb271a10	-	-	5

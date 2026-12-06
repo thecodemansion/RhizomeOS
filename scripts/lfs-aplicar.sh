@@ -1,8 +1,8 @@
 #!/bin/bash
 # Aplica cambios al LFS ya terminado: monta el disco, hace en orden lo que se le pase y lo desmonta.
 # Cada argumento puede ser:
-#   - un paquete de BLFS (su id en scripts/blfs/libro/indice.tsv, p. ej. «curl»): lo construye
-#     scripts/blfs-paquete.sh;
+#   - un paquete de BLFS (su id en scripts/blfs/libro/indice.tsv, p. ej. «curl», o en el de las recetas
+#     propias, scripts/blfs/propios/indice.tsv): lo construye scripts/blfs-paquete.sh;
 #   - un script (p. ej. scripts/blfs/01-bash-inicio.sh): se ejecuta DENTRO (chroot), como root;
 #   - NOMBRE=valor: una variable para los scripts que vienen detrás. Con NOMBRE=@archivo, el valor es
 #     el contenido de ese archivo del anfitrión (como en curl). Así los datos personales (un nombre de
@@ -43,10 +43,10 @@ for a in "$@"; do
     case $a in /*) f=$a ;; *) f=$AQUI/$a ;; esac
     if [ -f "$f" ]; then
         tipo=script; nom=$(basename "$f" .sh)
-    elif awk -F'\t' -v id="$a" '$1 == id {e=1} END {exit !e}' "$AQUI/scripts/blfs/libro/indice.tsv"; then
+    elif awk -F'\t' -v id="$a" '$1 == id {e=1} END {exit !e}' "$AQUI"/scripts/blfs/{libro,propios}/indice.tsv; then
         tipo=paquete; nom=$a
     else
-        echo "«$a» no es un script ni un paquete de scripts/blfs/libro/indice.tsv"; umount -R $LFS; exit 1
+        echo "«$a» no es un script ni un paquete de scripts/blfs/{libro,propios}/indice.tsv"; umount -R $LFS; exit 1
     fi
     log=$AQUI/logs/blfs/$nom.log
     ini=$(date +%s)

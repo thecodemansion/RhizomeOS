@@ -92,7 +92,7 @@ Variante experimental desde cero (LFS):
 | Capítulo 9: configuración (nombre `rhizome-????????`, DHCP, inglés y español) | ✅ |
 | Capítulo 10: Linux 7.1.8 con las opciones del libro, Hyper-V dentro y Landlock el primero; GRUB (BIOS) | ✅ |
 | Capítulo 11: primer arranque en Hyper-V — **Rhizome OS 0.1 «tessera»** arrancó en 16 segundos, con su nombre `rhizome-xxxxxxxx` y DHCP | ✅ |
-| Después del libro (BLFS): arranque de bash con `ll`; certificados, curl y wget; OpenSSH, solo con clave y nunca como root | ✅ |
+| Después del libro (BLFS): arranque de bash con `ll` y un prompt que dice dónde estás; certificados, curl y wget; OpenSSH, solo con clave y nunca como root; sudo; cortafuegos con nftables (fuera del libro) y el kernel recompilado para él | ✅ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -136,6 +136,8 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
    ```
    scripts/blfs/01-bash-inicio.sh libtasn1 p11-kit make-ca scripts/blfs/02-perfil-d.sh libunistring libidn2 libpsl
    curl wget openssh USUARIO=<usuario> CLAVE_SSH=@/mnt/c/Users/<usuario>/.ssh/id_ed25519.pub scripts/blfs/03-usuario.sh
+   libmnl libnftnl jansson nftables scripts/blfs/04-kernel-netfilter.sh sudo scripts/blfs/05-sudo.sh
+   scripts/blfs/06-cortafuegos.sh
    ```
 
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
@@ -157,6 +159,8 @@ Con BLFS es igual: `scripts/extraer-blfs.py` saca un script por paquete a `scrip
 descarga el paquete desde el anfitrión, comprueba su MD5 y lo compila en el chroot. Sus excepciones están en
 `quitar_bloques()` y `despues_de()`. Los tests de BLFS no se pasan, porque el libro los deja como opcionales. En su lugar,
 se comprueba que lo instalado funciona: curl y wget por HTTPS, `sshd -t`…
+Lo que BLFS no trae (nftables) tiene receta propia, con el mismo formato, en `scripts/blfs/propios/`. Como no hay un MD5
+del libro, se verifica la firma GPG del proyecto y se apunta el MD5 del archivo verificado.
 
 ## Estructura
 
@@ -178,8 +182,10 @@ scripts/                  la variante experimental LFS
   lfs-aplicar.ps1/.sh     aplica scripts de BLFS al sistema terminado: apaga la VM, chroot, la arranca (un UAC)
   blfs-paquete.sh         descarga y compila un paquete de BLFS dentro del sistema
   blfs/                   después del libro, un script por cambio (01 arranque de bash, `ll` = `ls -l`;
-                          02 /etc/profile.d; 03 el usuario que entra por SSH)
+                          02 /etc/profile.d; 03 el usuario que entra por SSH; 04 kernel para el cortafuegos;
+                          05 sudo; 06 el cortafuegos)
   blfs/libro/             los comandos sacados de BLFS, indice.tsv y su licencia
+  blfs/propios/           recetas propias de lo que BLFS no trae (nftables), con el mismo formato
   libro/                  los comandos extraídos, indice.tsv y su licencia
 ```
 

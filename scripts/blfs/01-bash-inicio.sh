@@ -9,13 +9,30 @@
 # Los usuarios nuevos copian sus archivos de /etc/skel; root ya existe, así que se le ponen a mano.
 # /etc/profile (el del capítulo 9, que fija el idioma) no se toca.
 #
-# Decisión del usuario (06-12-2026): «ll» es «ls -l» por defecto.
+# Decisión del usuario (06-12-2026): «ll» es «ls -l» por defecto. Y que el prompt diga dónde estás
+# (lo echó en falta al entrar por SSH: salía «-bash-5.3$»).
+# Se puede volver a ejecutar: reescribe /etc/bashrc y /etc/skel, y no toca los archivos de cada usuario.
 
-echo "== /etc/bashrc: alias para todos los usuarios"
+echo "== /etc/bashrc: el prompt y los alias de todos los usuarios"
+# El prompt es la variable PS1. Si nadie la pone, bash usa la suya, «\s-\v\$ » (nombre y versión del shell):
+# «-bash-5.3$». El «-» del principio es porque es un shell de inicio de sesión. Esa no dice dónde estás.
+# La de Rhizome, al estilo de Debian: «usuario@máquina:carpeta$». \w es la carpeta, con ~ para tu casa.
+# root sale en rojo y con «#» (el $ de los usuarios normales), para no confundirse nunca.
+# Lo de \[ \] envuelve los códigos de color: le dice a bash que no ocupan sitio, para que no se líe al
+# partir líneas largas.
 cat > /etc/bashrc << "EOF"
 # Begin /etc/bashrc
-# Rhizome OS: alias de todo el sistema. Lo cargan los ~/.bashrc.
+# Rhizome OS: el prompt y los alias de todo el sistema. Lo cargan los ~/.bashrc.
 
+if [[ $EUID == 0 ]] ; then
+  PS1='\[\e[1;31m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]# '
+else
+  PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+fi
+
+# Colores en ls y grep, como en BLFS (solo si la salida es un terminal: en una tubería, sin colores)
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
 alias ll='ls -l'
 
 # End /etc/bashrc
