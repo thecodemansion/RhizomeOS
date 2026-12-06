@@ -162,6 +162,8 @@ scripts/                  la variante experimental LFS
   cap10-arranque.sh       capítulo 10: fstab, configuración y compilación del kernel, GRUB
   cap11-fin.sh            capítulo 11: os-release y el demonio KVP de Hyper-V
   lfs-hyperv.ps1          primer arranque en una VM de Hyper-V de 1.ª generación (Windows, como administrador)
+  lfs-aplicar.ps1/.sh     aplica scripts de BLFS al sistema terminado: apaga la VM, chroot, la arranca (un UAC)
+  blfs/                   después del libro, un script por cambio (01: arranque de bash, `ll` = `ls -l`)
   libro/                  los comandos extraídos, indice.tsv y su licencia
 ```
 

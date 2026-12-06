@@ -73,6 +73,10 @@ cat > /etc/systemd/system/getty@tty1.service.d/noclear.conf << "EOF"
 TTYVTDisallocate=no
 EOF
 
+echo "== «ll» es «ls -l» para todos (decisión del usuario, 06-12-2026)"
+# En Debian, /etc/bash.bashrc lo leen todos los shells interactivos (también los de inicio de sesión, vía /etc/profile)
+grep -q "^alias ll=" /etc/bash.bashrc || printf "\n# Rhizome OS\nalias ll='ls -l'\n" >> /etc/bash.bashrc
+
 echo "== root: contraseña de la instalación desatendida, caducada"
 echo 'root:toor' | chpasswd
 chage -d 0 root

@@ -141,6 +141,18 @@ Si WSL apaga la distro, el montaje de `/mnt/lfs` se pierde, pero los scripts lo 
 | 10 | fstab, kernel y GRUB | ✅ `scripts/cap10-arranque.sh`. **Arranque por BIOS** (el disco es MBR), sin initramfs. fstab: solo `/` por UUID, sin swap. Kernel 7.1.8 desde `make defconfig` más tres grupos de opciones, comprobadas una a una antes de compilar (51 de 51 bien): **las del libro**; **Hyper-V dentro del kernel** (disco, red, teclado, ratón, pantalla, `hv_utils`, globo, `hv_sock`), porque sin initramfs el kernel tiene que leer el disco solo; y **Rhizome** (Landlock primero en `CONFIG_LSM`, eBPF en cgroups, nftables). Casi todo va dentro: los módulos ocupan 848 KB. El código del kernel se queda en `/sources/linux-7.1.8` para recompilar. GRUB en el MBR; `root=PARTUUID=…` en vez de `/dev/sda1` |
 | 11 | Arrancarlo | ✅ **Arrancó el 06-12-2026 a las 16:23, en 16 segundos.** Nombre en clave de esta primera versión, elegido por el usuario: **«tessera»** (`PRETTY_NAME="Rhizome OS 0.1 «tessera» (LFS 13.1-systemd)"`). `scripts/cap11-fin.sh tessera` pone el os-release y compila el demonio KVP de Hyper-V desde `tools/hv` del kernel; `scripts/lfs-hyperv.ps1` crea la VM «Rhizome LFS» (1.ª generación, BIOS, 4 GB, 4 CPU, Default Switch) y la arranca (pide UAC). Hyper-V recibió: nombre **`rhizome-49595f23`** (los `?` funcionan con el systemd 261), sistema «Rhizome OS 7.1.8» e IP por DHCP |
 
+### Después del libro: BLFS
+
+Cada cambio es un script en `scripts/blfs/` que se ejecuta **dentro** del LFS. Se aplica con la máquina encendida o
+apagada, de una vez y con un solo UAC:
+`powershell -ExecutionPolicy Bypass -File scripts\lfs-aplicar.ps1 scripts/blfs/NN-algo.sh`. El script apaga la VM de
+forma ordenada, engancha el disco a WSL, ejecuta el cambio con `scripts/lfs-aplicar.sh` (logs en `logs/blfs/`), suelta
+el disco y vuelve a arrancarla. Si algo falla, la VM se queda apagada.
+
+| # | Qué | Estado |
+|---|---|---|
+| 01 | «The Bash Shell Startup Files»: `/etc/bashrc` con **`alias ll='ls -l'`** (lo pidió el usuario), `~/.bash_profile` → `~/.bashrc` → `/etc/bashrc` en `/etc/skel` y en `/root` | ✅ 06-12-2026. En Debian va en `/etc/bash.bashrc` (`debian/d4-configuracion.sh`) |
+
 ## Decisiones y cambios fuera de esta carpeta
 
 - En el Ubuntu-24.04 de WSL: instalados `bison m4 texinfo qemu-utils`, y `/usr/bin/sh` apunta a bash (antes, dash).
