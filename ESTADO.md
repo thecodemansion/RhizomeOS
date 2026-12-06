@@ -116,7 +116,10 @@ Se termina para aprender y como variante «from scratch». Su plan de BLFS queda
 
 `disco/`, `logs/`, `libro/` y `copias/` están en `.gitignore`.
 
-**Cómo retomarlo:**
+**Entrar en el sistema:** Administrador de Hyper-V → «Rhizome LFS» → Conectar. Usuario `root`, contraseña `toor`:
+pide cambiarla al entrar. Teclado español.
+
+**Cómo retomarlo** (para compilar más cosas, la VM tiene que estar apagada: el disco no puede estar a la vez en WSL y en Hyper-V):
 1. Enganchar el disco (tras reiniciar el PC; pide permiso de administrador):
    `powershell -ExecutionPolicy Bypass -File scripts\montar-disco.ps1`
 2. Seguir compilando el capítulo que toque (salta lo ya hecho):
@@ -136,7 +139,7 @@ Si WSL apaga la distro, el montaje de `/mnt/lfs` se pierde, pero los scripts lo 
 | 8 | El sistema de verdad (82 secciones) | ✅ 132 min de compilación; GCC sola, 57 min (con sus tests). Tres paradas, ya resueltas: **8.23 GMP**, porque el extractor había cogido como comando una nota solo para 32 bits (`ABI=32 ./configure ...`); **8.74 Vim**, porque `vim -c ':options'` abre el editor y espera teclado (las dos, quitadas en `quitar_bloques`); y **8.81 Util-linux**, porque un test llama a `sync()` y se colgó 10 horas en WSLg (ver abajo). Tests: GMP, 199 críticos OK; Util-linux, 367 OK; E2fsprogs, 393 OK y 1 fallo, `m_assume_storage_prezeroed`, que el libro da como conocido |
 | 9 | Configuración | ✅ `scripts/cap09-configuracion.sh`, con las decisiones de configuración de arriba. Comprobado: `/etc/hostname` = `rhizome-????????`, locales `es_ES.utf8` y `en_US.utf8`, root `toor` caducada. Ojo: `/etc/machine-id` ya existe (lo crea 8.77); en una imagen para clonar tendría que ir vacío |
 | 10 | fstab, kernel y GRUB | ✅ `scripts/cap10-arranque.sh`. **Arranque por BIOS** (el disco es MBR), sin initramfs. fstab: solo `/` por UUID, sin swap. Kernel 7.1.8 desde `make defconfig` más tres grupos de opciones, comprobadas una a una antes de compilar (51 de 51 bien): **las del libro**; **Hyper-V dentro del kernel** (disco, red, teclado, ratón, pantalla, `hv_utils`, globo, `hv_sock`), porque sin initramfs el kernel tiene que leer el disco solo; y **Rhizome** (Landlock primero en `CONFIG_LSM`, eBPF en cgroups, nftables). Casi todo va dentro: los módulos ocupan 848 KB. El código del kernel se queda en `/sources/linux-7.1.8` para recompilar. GRUB en el MBR; `root=PARTUUID=…` en vez de `/dev/sda1` |
-| 11 | Arrancarlo | ⏳ preparado: `scripts/cap11-fin.sh [nombre-en-clave]` (os-release de Rhizome, variante LFS, y el demonio KVP de Hyper-V compilado desde `tools/hv` del kernel) y `scripts/lfs-hyperv.ps1` (VM «Rhizome LFS» de 1.ª generación, pide UAC). Falta que el usuario elija el nombre en clave |
+| 11 | Arrancarlo | ✅ **Arrancó el 06-12-2026 a las 16:23, en 16 segundos.** Nombre en clave de esta primera versión, elegido por el usuario: **«tessera»** (`PRETTY_NAME="Rhizome OS 0.1 «tessera» (LFS 13.1-systemd)"`). `scripts/cap11-fin.sh tessera` pone el os-release y compila el demonio KVP de Hyper-V desde `tools/hv` del kernel; `scripts/lfs-hyperv.ps1` crea la VM «Rhizome LFS» (1.ª generación, BIOS, 4 GB, 4 CPU, Default Switch) y la arranca (pide UAC). Hyper-V recibió: nombre **`rhizome-49595f23`** (los `?` funcionan con el systemd 261), sistema «Rhizome OS 7.1.8» e IP por DHCP |
 
 ## Decisiones y cambios fuera de esta carpeta
 

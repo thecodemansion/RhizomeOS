@@ -91,7 +91,7 @@ Variante experimental desde cero (LFS):
 | Capítulo 8: el sistema de verdad (82 secciones, 132 minutos de compilación) | ✅ |
 | Capítulo 9: configuración (nombre `rhizome-????????`, DHCP, inglés y español) | ✅ |
 | Capítulo 10: Linux 7.1.8 con las opciones del libro, Hyper-V dentro y Landlock el primero; GRUB (BIOS) | ✅ |
-| Capítulo 11: os-release, demonio KVP de Hyper-V, primer arranque en Hyper-V | ⬜ |
+| Capítulo 11: primer arranque en Hyper-V — **Rhizome OS 0.1 «tessera»** arrancó en 16 segundos, con su nombre `rhizome-xxxxxxxx` y DHCP | ✅ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 

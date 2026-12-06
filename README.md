@@ -91,7 +91,7 @@ Experimental from-scratch variant (LFS):
 | Chapter 8: the real system (82 sections, 132 minutes of building) | ✅ |
 | Chapter 9: configuration (hostname `rhizome-????????`, DHCP, English and Spanish) | ✅ |
 | Chapter 10: Linux 7.1.8 with the book's options, Hyper-V built in and Landlock first; GRUB (BIOS) | ✅ |
-| Chapter 11: os-release, Hyper-V KVP daemon, first boot in Hyper-V | ⬜ |
+| Chapter 11: first boot in Hyper-V — **Rhizome OS 0.1 "tessera"** booted in 16 seconds, with its own `rhizome-xxxxxxxx` name and DHCP | ✅ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
