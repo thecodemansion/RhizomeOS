@@ -143,3 +143,9 @@ bubblewrap	Bubblewrap-0.11.2	https://github.com/containers/bubblewrap/releases/d
 lcms2	Little CMS-2.19.1	https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz	541978f73749499e9e0277bfe5a3c868	-	-	2
 libseccomp	libseccomp-2.6.1	https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz	33a3a5d4c526a739515ff4dc53cdc192	-	-	2
 glycin	glycin-2.1.5	https://download.gnome.org/sources/glycin/2.1/glycin-2.1.5.tar.xz	d9224a846ad1ed964d07e1ebb48d4458	Bubblewrap-0.11.2, Fontconfig-2.18.3, GLib-2.88.3, Little CMS-2.19.1, libseccomp-2.6.1, Rustc-1.97.1	libheif-1.23.1, libjxl-0.12.0, librsvg-2.62.3, Vala-0.56.19	5
+linux-pam	Linux-PAM-1.7.2	https://github.com/linux-pam/linux-pam/releases/download/v1.7.2/Linux-PAM-1.7.2.tar.xz	934c26eca3fada956356a30489e86291	Shadow-4.20.2, Systemd-261.2	libpwquality-1.4.5	8
+cracklib	CrackLib-2.10.3	https://github.com/cracklib/cracklib/releases/download/v2.10.3/cracklib-2.10.3.tar.xz	e8ea2b86de774fc09fdd0f2829680b19	-	-	5
+libpwquality	libpwquality-1.4.5	https://github.com/libpwquality/libpwquality/releases/download/libpwquality-1.4.5/libpwquality-1.4.5.tar.bz2	6b70e355269aef0b9ddb2b9d17936f21	CrackLib-2.10.3	Linux-PAM-1.7.2	3
+shadow	Shadow-4.20.2	https://github.com/shadow-maint/shadow/releases/download/4.20.2/shadow-4.20.2.tar.xz	f52e717bd330818c67bd57c897ec5a8e	Linux-PAM-1.7.2	-	12
+systemd	Systemd-261.2	https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz	e3f04ccc83a28ec5e80c5432bb8329f5	-	Linux-PAM-1.7.2, Polkit-127	8
+json-c	json-c-0.19	https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz	5678f1373ba51e0041b574c0411c696b	CMake-4.4.2	-	4

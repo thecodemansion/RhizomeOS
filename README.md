@@ -95,7 +95,8 @@ Experimental from-scratch variant (LFS):
 | After the book (BLFS): bash startup files with `ll` and a prompt that shows where you are; certificates, curl and wget; OpenSSH, keys only and never as root; sudo; an nftables firewall (not in the book) and the kernel rebuilt for it | ✅ |
 | BLFS phase A, X11: 54 packages up to `startx` (LLVM 22 with clang, Mesa 26 drawing on the CPU with llvmpipe, Xorg-Server 21.1), in 43 minutes; Spanish keyboard and the Hyper-V screen as the primary GPU | ✅ |
 | BLFS phase B, GTK 3: 22 packages (Rust 1.97, cairo, pango, librsvg, GTK 3.24), in 35 minutes. Images open through glycin: decoders written in Rust, each in a bubblewrap sandbox with no network, which needed user namespaces in the kernel | ✅ |
-| BLFS phases C–D: Xfce, a Windows 11 look and a graphical login | ⏳ |
+| BLFS phase C, Linux-PAM and Xfce 4.20: PAM with password quality checks, and shadow, systemd, sudo and OpenSSH rebuilt on it; then 58 packages up to the full desktop (xfwm4, panel, Thunar, terminal, Mousepad, polkit), in 11 minutes of building | ✅ |
+| BLFS phase D: a Windows 11 look and a graphical login | ⏳ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -169,6 +170,14 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
    Graphviz, which only draws diagrams for documentation (hence Vala with `--disable-valadoc`); the other two
    notification daemons, since Xfce's is used; **libheif**, because it opens HEIC, which is H.265 and patented; and
    libjxl, optional for now. `--anade glycin:librsvg`: the book's order, librsvg before glycin, which uses it for SVG.)
+
+   Phase C (Linux-PAM and Xfce), in two runs:
+   - Linux-PAM and what gets rebuilt with it:
+     `linux-pam cracklib libpwquality shadow systemd sudo@2 openssh@2`.
+   - The rest, with phase B's command and four changes: `linux-pam` comes out of `--sin`; phase B's packages go into
+     `--hecho`; add `--ignora libnotify:xfce4-notifyd`; and add `--anade accountsservice:json-c`. The `--ignora` is
+     needed because libnotify asks for a notification daemon, but only at run time. The `--anade`, because
+     AccountsService 26.27.3 needs json-c and its page in the book does not say so.
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.

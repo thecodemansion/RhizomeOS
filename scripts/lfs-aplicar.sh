@@ -9,6 +9,8 @@
 #   - NOMBRE=valor: una variable para los scripts que vienen detrás. Con NOMBRE=@archivo, el valor es
 #     el contenido de ese archivo del anfitrión (como en curl). Así los datos personales (un nombre de
 #     usuario, una clave pública) se pasan al ejecutar y no se escriben en el repositorio.
+#     REHACER=id,id (p. ej. REHACER=vte,thunar@2): esos paquetes se construyen aunque estén marcados como
+#     hechos (lo mira blfs-paquete.sh). Para cuando la marca miente: un fallo que pasó por bueno.
 # Cada paso deja su log en logs/blfs/ y una línea en logs/progreso.tsv.
 # El disco tiene que estar enganchado a WSL, así que la máquina virtual tiene que estar apagada:
 # lo más cómodo es scripts\lfs-aplicar.ps1, que lo hace todo con un solo permiso de administrador.
@@ -55,7 +57,7 @@ for a in "$@"; do
     ini=$(date +%s)
     echo "== $(date '+%F %T') $nom ($tipo)" | tee -a "$log"
     if [ $tipo = paquete ]; then
-        if bash "$AQUI/scripts/blfs-paquete.sh" "$a" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi
+        if env "${ENTORNO[@]}" bash "$AQUI/scripts/blfs-paquete.sh" "$a" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi
     else
         if chroot "$LFS" /usr/bin/env -i HOME=/root TERM=xterm PATH=/usr/bin:/usr/sbin "${ENTORNO[@]}" \
                /bin/bash -euo pipefail < "$f" 2>&1 | tee -a "$log"; then estado=OK; else estado=FALLO; fi

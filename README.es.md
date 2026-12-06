@@ -95,7 +95,8 @@ Variante experimental desde cero (LFS):
 | Después del libro (BLFS): arranque de bash con `ll` y un prompt que dice dónde estás; certificados, curl y wget; OpenSSH, solo con clave y nunca como root; sudo; cortafuegos con nftables (fuera del libro) y el kernel recompilado para él | ✅ |
 | BLFS, fase A, X11: 54 paquetes hasta `startx` (LLVM 22 con clang, Mesa 26 dibujando con la CPU por llvmpipe, Xorg-Server 21.1), en 43 minutos; teclado español y la pantalla de Hyper-V como GPU principal | ✅ |
 | BLFS, fase B, GTK 3: 22 paquetes (Rust 1.97, cairo, pango, librsvg, GTK 3.24), en 35 minutos. Las imágenes se abren con glycin: decodificadores escritos en Rust, cada uno en una caja de bubblewrap sin red; por eso el kernel lleva ya «user namespaces» | ✅ |
-| BLFS, fases C–D: Xfce, aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
+| BLFS, fase C, Linux-PAM y Xfce 4.20: PAM con control de la calidad de las contraseñas, y shadow, systemd, sudo y OpenSSH reconstruidos sobre él; después, 58 paquetes hasta el escritorio completo (xfwm4, panel, Thunar, terminal, Mousepad, polkit), en 11 minutos de compilación | ✅ |
+| BLFS, fase D: aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -170,6 +171,14 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
    demonios de notificaciones, porque va el de Xfce; **libheif**, porque abre HEIC, que es H.265 y tiene patentes;
    y libjxl, opcional por ahora. `--anade glycin:librsvg`: el orden del libro, con librsvg antes que glycin, que lo usa
    para abrir SVG).
+
+   La fase C (Linux-PAM y Xfce), en dos tandas:
+   - Linux-PAM y lo que se reconstruye con él:
+     `linux-pam cracklib libpwquality shadow systemd sudo@2 openssh@2`.
+   - Lo demás, con el mismo comando de la fase B, cambiando cuatro cosas: se quita `linux-pam` del `--sin`; se añade
+     a `--hecho` lo de la fase B; se añade `--ignora libnotify:xfce4-notifyd`; y se añade `--anade accountsservice:json-c`.
+     El `--ignora` hace falta porque libnotify pide un demonio de notificaciones, pero solo en tiempo de ejecución. El
+     `--anade`, porque AccountsService 26.27.3 necesita json-c y su página del libro no lo dice.
 
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
 En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.

@@ -20,7 +20,8 @@
 # Los tests: en BLFS no van en un bloque sino en el texto («To test the results, issue: make check»)
 # y son opcionales; no se pasan. En su lugar, despues_de() prueba que lo instalado funciona.
 #
-# Hecho: $LFS/sources/.hecho/blfs-<id> ; al relanzar, el paquete se salta.
+# Hecho: $LFS/sources/.hecho/blfs-<id> ; al relanzar, el paquete se salta, salvo si está en REHACER=id,id
+# (la marca puede mentir: vte y libnotify la tuvieron con meson parado, antes de comprobar cada bloque).
 # Uso (como root en WSL, con todo montado): blfs-paquete.sh <id>
 #      SECO=1 blfs-paquete.sh <id>   -> solo escribe el script de construcción en /tmp/blfs-seco/ para
 #                                       revisarlo; no hace falta el disco y no descarga ni ejecuta nada
@@ -37,17 +38,24 @@ BASE=${ID%@*}      # la receta: gdk-pixbuf@2 -> gdk-pixbuf
 SECO=${SECO:-}
 
 # ---------------------------------------------------------------------------------------
+# ¿Está ya Linux-PAM? (fase C, 06-12-2026). Hasta entonces, sudo y OpenSSH se construyeron sin él; con él, se
+# reconstruyen (sudo@2, openssh@2) con sus bloques de PAM. En SECO no hay disco: PAM=1 hace como si estuviera.
+con_pam() { [ -n "${PAM:-}" ] || [ -e "$LFS/sources/.hecho/blfs-linux-pam" ]; }
+
 # Bloques del libro que no se ejecutan
 quitar_bloques() {
     case $1 in
         make-ca) echo 5 6 7 ;;    # 5 y 6 son ejemplos: añadir las raíces de CAcert y desconfiar de una CA
                                   #   inventada («Makebelieve»); 7 es el «export» para la sesión de quien
                                   #   teclea: el 8 lo deja para siempre en /etc/profile.d/
-        openssh) echo 5 7 8 ;;    # 5: ssh-keygen y ssh-copy-id se hacen en el ordenador CLIENTE, no aquí
+        openssh)                  # 5: ssh-keygen y ssh-copy-id se hacen en el ordenador CLIENTE, no aquí
                                   #   (la clave del usuario la pone scripts/blfs/03-usuario.sh);
-                                  #   7: PAM, y el LFS no tiene Linux-PAM;
-                                  #   8: «make install-sshd» va en la carpeta de blfs-systemd-units: despues_de()
-        sudo)    echo 5 ;;        # 5: /etc/pam.d/sudo, solo si hay Linux-PAM (sin él, sudo mira /etc/shadow)
+                                  # 7: PAM, solo si ya está Linux-PAM;
+                                  # 8: «make install-sshd» va en la carpeta de blfs-systemd-units: despues_de()
+                                  # Al reconstruir (openssh@2), también el 1 (el usuario sshd ya existe) y el 4 y el 6:
+                                  #   sus líneas ya están en sshd_config y se repetirían
+            local q="5 8"; con_pam || q="$q 7"; [ "$ID" = openssh ] || q="$q 1 4 6"; echo $q ;;
+        sudo)    con_pam || echo 5 ;;  # 5: /etc/pam.d/sudo, solo si hay Linux-PAM (sin él, sudo mira /etc/shadow)
         # --- X11 (fase A) ---
         # La documentación se queda fuera cuando pide herramientas que no hay (Doxygen, Sphinx, Gi-DocGen) o
         # una descarga más; los tests, como siempre. Lo que queda es lo que construye e instala.
@@ -78,6 +86,25 @@ quitar_bloques() {
                                   #   letra y flechas en las barras de desplazamiento. Son gustos de cada usuario;
                                   #   el aspecto del sistema llega en la fase D
         glycin)      echo 1 4 ;;  # 1: solo si Xorg va en /opt (aquí va en /usr); 4: documentación (Gi-DocGen)
+        # --- Linux-PAM y Xfce (fase C) ---
+        linux-pam)   echo 3 4 6 ;;  # 3 y 4: el /etc/pam.d/other provisional para los tests, y quitarlo; 6: la
+                                    #   documentación (otra descarga)
+        cracklib)    echo 4 5 ;;  # tests
+        systemd)     echo 6 8 ;;  # 6: «systemctl daemon-reexec», y en el chroot systemd no está en marcha (lo hace
+                                  #   el reinicio); 8: «systemctl --user», para la sesión de quien teclea
+        libnotify)   echo 2 ;;    # documentación (gtk-doc)
+        vte)         echo 2 ;;    # documentación (Gi-DocGen)
+        alsa-lib)    echo 2 4 ;;  # documentación (Doxygen)
+        libusb)      echo 2 4 ;;  # documentación (Doxygen)
+        fmt)         echo 2 ;;    # tests
+        enchant)     echo 3 ;;    # un ejemplo con el diccionario en_GB, que no está
+        which)       echo 3 ;;    # la alternativa del libro a GNU which (un script de dos líneas): se queda GNU which
+        json-c)      echo 2 4 ;;  # documentación (Doxygen)
+        accountsservice) echo 5 ;;  # una regla de polkit que hace administradores a los del grupo adm. Aquí lo son
+                                    #   los de wheel, que es lo que ya dice la regla por defecto de polkit (reemplazos)
+        xfce4-notifyd) echo 3 ;;  # arranca el demonio y manda una notificación: es para probarlo en una sesión
+        xfce4-session) echo 4 5 ;;  # ~/.xinitrc y startx de quien teclea: cómo arranca el escritorio es de la fase D
+        polkit)      [ "$ID" = polkit ] || echo 1 ;;  # al reconstruir (polkit@2), el usuario polkitd ya existe y useradd fallaría
     esac
 }
 
@@ -115,16 +142,44 @@ EOF
         # Ojo: el libro llama a la opción «-D glycin-loaders=...», pero en glycin 2.1.5 esa es un sí/no (compilar
         # decodificadores o no) y la lista va en «loaders» (meson_options.txt)
         glycin) echo 's|-D libglycin-gtk4=false \\$|-D libglycin-gtk4=false -D loaders=glycin-image-rs,glycin-svg \\|' ;;
+        # --- Linux-PAM y Xfce (fase C) ---
+        # OpenSSH no usa PAM aunque esté instalado: hay que pedírselo con --with-pam (el libro lo explica en «Command
+        # Explanations», no en el comando). Solo cuando ya está Linux-PAM
+        openssh) con_pam && echo 's|--with-pid-dir=/run |--with-pid-dir=/run --with-pam |' ;;
+        # shadow: lo que el capítulo 8 del LFS le puso y la página de BLFS no trae: nombres de grupo de hasta 32
+        # letras (por defecto, 16). Los grupos de los agentes podrán tener nombres largos
+        shadow) echo 's|--with-{b,yes}crypt &&$|--with-{b,yes}crypt --with-group-name-max-length=32 \&\&|' ;;
+        # cracklib: el diccionario de palabras prohibidas como contraseña añade el nombre de la máquina. En el chroot,
+        # «hostname» da el del PC que compila (WSL usa el de Windows), no el del LFS: se pone «rhizome», la parte fija
+        # del nombre de Rhizome (rhizome-xxxxxxxx)
+        cracklib) echo 's|echo $(hostname) >>|echo rhizome >>|' ;;
+        # accountsservice: el grupo de los administradores. El libro pone adm; en Rhizome son los de wheel (los que
+        # usan sudo), como en la regla por defecto de polkit. Los agentes no estarán en wheel
+        accountsservice) echo 's|-D admin_group=adm|-D admin_group=wheel|' ;;
+        # Sin GTK 4 (Rhizome se queda en GTK 3, el de Xfce 4.20). libnotify solo lo quiere para sus programas de
+        # prueba (meson.build: required: get_option('tests')), y vte compila su widget para GTK 3 y para GTK 4 si no se
+        # le dice otra cosa (meson_options.txt). El libro los da como «recomendados», pero meson los exige
+        libnotify) echo 's|-D man=false        \\$|-D man=false -D tests=false \\|' ;;
+        vte) echo 's|^meson setup --prefix=/usr --buildtype=release .. &&$|meson setup --prefix=/usr --buildtype=release -D gtk4=false .. \&\&|' ;;
+        # polkit deja su fichero de PAM en /usr/lib/pam.d (la carpeta «del fabricante»), pero el Linux-PAM del libro se
+        # compila sin vendordir y solo lee /etc/pam.d: pkexec caería en «other», que lo deniega todo. Como hace el libro
+        # con systemd (-D pamconfdir=/etc/pam.d), se manda a /etc/pam.d
+        polkit) con_pam && echo 's|-D session_tracking=logind \\$|-D session_tracking=logind -D pam_prefix=/etc/pam.d \\|' ;;
     esac
 }
 
-# Additional Downloads de la receta que no hacen falta (por un trozo de su URL): las de bloques que se quitan
+# Additional Downloads de la receta que no hacen falta (por un trozo de su URL; con «$» al final, por cómo acaba):
+# las de bloques que se quitan
 quitar_extras() {
     case $1 in
         freetype2)   echo freetype-doc ;;
         libxml2)     echo xmlts ;;            # los tests de conformidad del W3C
         docbook-xsl) echo docbook-xsl-doc ;;
         glycin)      echo xorg_prefix ;;      # el parche del bloque 1
+        linux-pam)   echo docs ;;             # la documentación del bloque 6
+        cracklib)    echo skullsecurity ;;    # no es un archivo, sino una página web con más listas de contraseñas
+        aspell)      echo 'aspell/dict$' ;;   # el enlace a la carpeta de diccionarios (no es un archivo); el
+                                              #   diccionario en inglés, que está dentro, sí se baja
     esac
 }
 
@@ -219,16 +274,17 @@ nft -V | sed 's/^/  /'
 echo "  unidad: $(ls /usr/lib/systemd/system/nftables.service)"
 EOF
         ;;
-        sudo) cat << 'EOF'
+        sudo|sudo@*) cat << 'EOF'
 # El bloque 4 del libro crea 00-sudo con «cat >», que lo deja en 644. sudo lo acepta (solo rechaza lo que otros
 # pueden escribir), pero lo correcto para sudoers es 440, solo lectura, y «visudo -c» lo exige.
 chmod 440 /etc/sudoers.d/00-sudo
 echo "== Comprobación"
 sudo -V | head -1
+sudo -V | grep -i 'authentication methods' | sed 's/^/  /'
 visudo -c
 EOF
         ;;
-        openssh) cat << 'EOF'
+        openssh|openssh@*) cat << 'EOF'
 echo "== La unidad de systemd del libro (blfs-systemd-units): sshd.service, activada"
 cd /sources/blfs
 U=blfs-systemd-units-20251204
@@ -238,8 +294,48 @@ cd /sources/blfs && rm -rf $U
 echo "== Comprobación"
 sshd -t && echo "  sshd -t: la configuración es correcta"
 echo "  sshd.service: $(systemctl is-enabled sshd.service)"
-grep -E '^(PermitRootLogin|PasswordAuthentication|KbdInteractiveAuthentication)' /etc/ssh/sshd_config | sed 's/^/  /'
+grep -E '^(PermitRootLogin|PasswordAuthentication|KbdInteractiveAuthentication|UsePAM)' /etc/ssh/sshd_config | sed 's/^/  /'
 ssh -V
+EOF
+        ;;
+        # --- Linux-PAM y Xfce (fase C) ---
+        linux-pam) cat << 'EOF'
+echo "== Comprobación"
+echo "  módulos de PAM en /usr/lib/security: $(ls /usr/lib/security/pam_*.so | wc -l)"
+ls /etc/pam.d | sed 's|^|  /etc/pam.d/|'
+EOF
+        ;;
+        shadow) cat << 'EOF'
+# Lo que hizo el capítulo 8 del LFS (8.30) tras instalar shadow, por si «make install» lo ha pisado: los usuarios
+# nuevos van al grupo «users» (999) y sin buzón de correo
+useradd -D --gid 999
+sed -i '/MAIL/s/yes/no/' /etc/default/useradd
+echo "== Comprobación: login, su y passwd usan PAM"
+for p in /usr/bin/login /usr/bin/su /usr/bin/passwd; do
+    if ldd $p | grep -q libpam; then echo "  $p: con PAM"; else echo "  $p: SIN PAM"; exit 1; fi
+done
+grep -E '^(GROUP|CREATE_MAIL_SPOOL)=' /etc/default/useradd | sed 's/^/  /'
+EOF
+        ;;
+        polkit|polkit@*) cat << 'EOF'
+echo "== Comprobación: quién es administrador para polkit, y su PAM"
+pkaction --version | sed 's/^/  /'
+grep -h 'unix-group' /usr/share/polkit-1/rules.d/*.rules /etc/polkit-1/rules.d/*.rules 2>/dev/null | sed 's/^/  /'
+if [ -e /usr/lib/libpam.so ]; then
+    # el de la primera vez (en /usr/lib/pam.d, donde PAM no mira) sobra
+    rm -fv /usr/lib/pam.d/polkit-1; rmdir -v /usr/lib/pam.d 2>/dev/null || true
+    [ -e /etc/pam.d/polkit-1 ] || { echo "  FALTA /etc/pam.d/polkit-1: pkexec no podría autenticar"; exit 1; }
+    sed 's/^/  /' /etc/pam.d/polkit-1
+fi
+EOF
+        ;;
+        libnotify) echo 'echo "== Comprobación"; notify-send --version | sed "s/^/  /"; test -e /usr/lib/libnotify.so' ;;
+        vte) echo 'echo "== Comprobación"; echo "  vte-2.91 $(pkg-config --modversion vte-2.91)"; test -e /usr/lib/libvte-2.91.so' ;;
+        xfce4-session) echo 'xfce4-session --version | head -1 | sed "s/^/  /"; ls -l /usr/bin/startxfce4 | sed "s/^/  /"' ;;
+        systemd) cat << 'EOF'
+echo "== Comprobación: las sesiones de logind por PAM"
+ls /usr/lib/security/pam_systemd.so | sed 's/^/  /'
+grep pam_systemd /etc/pam.d/system-session | sed 's/^/  /'
 EOF
         ;;
     esac
@@ -255,7 +351,14 @@ done
 [ -n "$fila" ] || { echo "«$BASE» no está ni en scripts/blfs/libro/ (sácalo con extraer-blfs.py) ni en scripts/blfs/propios/"; exit 1; }
 IFS=$'\t' read -r _ titulo url md5 _ _ _ <<< "$fila"
 [ "$ID" = "$BASE" ] || titulo="$titulo (otra vez: $ID)"
-if [ -z "$SECO" ] && [ -e "$LFS/sources/.hecho/blfs-$ID" ]; then echo "= $titulo (ya hecho)"; exit 0; fi
+if [ -z "$SECO" ] && [ -e "$LFS/sources/.hecho/blfs-$ID" ]; then
+    if [[ ",${REHACER:-}," == *",$ID,"* ]]; then
+        echo "= $titulo: marcado como hecho, pero está en REHACER: se construye otra vez"
+        rm -f "$LFS/sources/.hecho/blfs-$ID"
+    else
+        echo "= $titulo (ya hecho)"; exit 0
+    fi
+fi
 if [ -n "$SECO" ]; then RUNDIR=/tmp/blfs-seco; else RUNDIR=$LFS/sources/.run; mkdir -p "$FUENTES" $LFS/sources/.hecho; fi
 mkdir -p "$RUNDIR"
 
@@ -274,7 +377,10 @@ descargar() {   # $1 URL, $2 MD5 ; deja el archivo en $FUENTES y comprueba el MD
 case $url in -|*/) sin_archivo=1 ;; *) sin_archivo= ;; esac
 extras=$( { grep '^# extra: ' "$LIBRO/$BASE.sh" | cut -d' ' -f3-; extra_descargas "$BASE"; } \
           | while read -r u m; do
-                for q in $(quitar_extras "$BASE"); do [[ $u == *"$q"* ]] && continue 2; done
+                for q in $(quitar_extras "$BASE"); do
+                    if [[ $q == *'$' ]]; then [[ $u == *"${q%\$}" ]] && continue 2
+                    else [[ $u == *"$q"* ]] && continue 2; fi
+                done
                 echo "$u ${m:--}"
             done )
 if [ -z "$SECO" ]; then
@@ -307,12 +413,22 @@ run=$RUNDIR/blfs-$ID.sh
     echo 'echo ">>> $(pwd)"'
     # Los bloques van seguidos en el mismo shell, como al teclearlos: si uno hace «cd build»,
     # el siguiente («ninja install») sigue en build, que es lo que el libro espera.
+    # Tras cada bloque se mira cómo acabó. «bash -e» no basta: en una cadena «a && b && c» solo se para si falla
+    # el último; si falla «a», la cadena se corta sin más y el script sigue. Así pasaron por buenos vte y
+    # libnotify: meson se paró (faltaba GTK 4), «ninja install && ...» tampoco hizo nada, y salió OK.
     awk -v quitar=" $quitar " '
+        function comprobar() {
+            if (previo) print "__rc=$?; [ $__rc -eq 0 ] || { echo \"FALLO: el bloque " previo " acabó con el código $__rc\"; exit $__rc; }"
+            previo = 0
+        }
         /^# --- bloque [0-9]+ / {
+            comprobar()
             n=$4; fuera = index(quitar, " " n " ") > 0
             if (fuera) { print "# (bloque " n " omitido por blfs-paquete.sh)"; next }
+            previo = n
         }
-        !fuera' "$LIBRO/$BASE.sh"
+        !fuera
+        END { comprobar() }' "$LIBRO/$BASE.sh"
     echo
     despues_de "$ID"       # con el id entero: la segunda vez de un paquete puede comprobar otra cosa
     echo
