@@ -1,0 +1,7 @@
+# Lo pesado del Linux From Scratch no va al repositorio:
+# el disco virtual (el sistema entero, hasta 40 GB), los logs de compilación, el libro descargado y las copias.
+# Con «/» delante para que solo cuenten las carpetas de la raíz (scripts/libro/ sí va al repositorio).
+/disco/
+/logs/
+/libro/
+/copias/

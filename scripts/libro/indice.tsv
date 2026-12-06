@@ -1,0 +1,165 @@
+orden	seccion	id	titulo	paquete	tarball	bloques	avisos
+1	1.1	ch-intro-how	How to Build an LFS System	no	-	0	-
+2	1.2	ch-intro-whatsnew	What's new since the last release	no	-	0	-
+3	1.3	ch-intro-changelog	Changelog	no	-	0	-
+4	1.4	ch-intro-resources	Resources	no	-	0	-
+5	1.5	ch-intro-askforhelp	Help	no	-	0	-
+6	2.1	ch-partitioning-introduction	Introduction	no	-	0	-
+7	2.2	ch-partitioning-hostreqs	Host System Requirements	no	-	1	-
+8	2.3	ch-partitioning-stages	Building LFS in Stages	no	-	0	-
+9	2.4	ch-partitioning-creatingpartition	Creating a New Partition	no	-	0	-
+10	2.5	ch-partitioning-creatingfilesystem	Creating a File System on the Partition	no	-	4	REEMPLAZAR
+11	2.6	ch-partitioning-aboutlfs	Setting the $LFS Variable and the Umask	no	-	4	-
+12	2.7	ch-partitioning-mounting	Mounting the New Partition	no	-	4	REEMPLAZAR
+13	3.1	ch-materials-introduction	Introduction	no	-	5	-
+14	3.2	ch-materials-packages	All Packages	no	-	0	-
+15	3.3	ch-materials-patches	Needed Patches	no	-	0	-
+16	4.1	ch-preps-introduction	Introduction	no	-	0	-
+17	4.2	ch-tools-creatingminlayout	Creating a Limited Directory Layout in the LFS Filesystem	no	-	2	-
+18	4.3	ch-preps-addinguser	Adding the LFS User	no	-	4	INTERACTIVO
+19	4.4	ch-preps-settingenviron	Setting Up the Environment	no	-	7	INTERACTIVO
+20	4.5	ch-preps-aboutsbus	About SBUs	no	-	0	-
+21	4.6	ch-preps-abouttestsuites	About the Test Suites	no	-	1	-
+22	5.1	ch-tools-introduction	Introduction	no	-	0	-
+23	5.2	ch-tools-binutils-pass1	Binutils-2.47 - Pass 1	si	binutils-2.47.tar.xz	4	-
+24	5.3	ch-tools-gcc-pass1	GCC-16.2.0 - Pass 1	si	gcc-16.2.0.tar.xz	7	-
+25	5.4	ch-tools-linux-headers	Linux-7.1.8 API Headers	si	linux-7.1.8.tar.xz	2	-
+26	5.5	ch-tools-glibc	Glibc-2.44	si	glibc-2.44.tar.xz	16	-
+27	5.6	ch-tools-libstdcpp	Libstdc++ from GCC-16.2.0	si	gcc-16.2.0.tar.xz	5	-
+28	6.1	ch-tools-introduction-cross	Introduction	no	-	0	-
+29	6.2	ch-tools-m4	M4-1.4.21	si	m4-1.4.21.tar.xz	4	-
+30	6.3	ch-tools-ncurses	Ncurses-6.6	si	ncurses-6.6.tar.gz	4	-
+31	6.4	ch-tools-bash	Bash-5.3	si	bash-5.3.tar.gz	4	-
+32	6.5	ch-tools-coreutils	Coreutils-9.11	si	coreutils-9.11.tar.xz	4	-
+33	6.6	ch-tools-diffutils	Diffutils-3.12	si	diffutils-3.12.tar.xz	3	-
+34	6.7	ch-tools-file	File-5.48	si	file-5.48.tar.gz	5	-
+35	6.8	ch-tools-findutils	Findutils-4.11.0	si	findutils-4.11.0.tar.xz	3	-
+36	6.9	ch-tools-gawk	Gawk-5.4.1	si	gawk-5.4.1.tar.xz	4	-
+37	6.10	ch-tools-grep	Grep-3.12	si	grep-3.12.tar.xz	3	-
+38	6.11	ch-tools-gzip	Gzip-1.14	si	gzip-1.14.tar.xz	3	-
+39	6.12	ch-tools-make	Make-4.4.1	si	make-4.4.1.tar.gz	3	-
+40	6.13	ch-tools-patch	Patch-2.8	si	patch-2.8.tar.xz	3	-
+41	6.14	ch-tools-sed	Sed-4.10	si	sed-4.10.tar.xz	3	-
+42	6.15	ch-tools-tar	Tar-1.35	si	tar-1.35.tar.xz	3	-
+43	6.16	ch-tools-xz	Xz-5.8.3	si	xz-5.8.3.tar.xz	4	-
+44	6.17	ch-tools-binutils-pass2	Binutils-2.47 - Pass 2	si	binutils-2.47.tar.xz	6	-
+45	6.18	ch-tools-gcc-pass2	GCC-16.2.0 - Pass 2	si	gcc-16.2.0.tar.xz	7	-
+46	7.1	ch-tools-introduction-chroot	Introduction	no	-	0	-
+47	7.2	ch-tools-changingowner	Changing Ownership	no	-	1	-
+48	7.3	ch-tools-kernfs	Preparing Virtual Kernel File Systems	no	-	4	-
+49	7.4	ch-tools-chroot	Entering the Chroot Environment	no	-	1	INTERACTIVO REEMPLAZAR
+50	7.5	ch-tools-creatingdirs	Creating Directories	no	-	2	-
+51	7.6	ch-tools-createfiles	Creating Essential Files and Symlinks	no	-	7	INTERACTIVO
+52	7.7	ch-tools-gettext	Gettext-1.0	si	gettext-1.0.tar.xz	3	-
+53	7.8	ch-tools-bison	Bison-3.8.2	si	bison-3.8.2.tar.xz	3	-
+54	7.9	ch-tools-perl	Perl-5.44.0	si	perl-5.44.0.tar.xz	3	-
+55	7.10	ch-tools-zlib	Zlib-1.3.2	si	zlib-1.3.2.tar.gz	4	-
+56	7.11	ch-tools-mpdecimal	mpdecimal-4.0.1	si	mpdecimal-4.0.1.tar.gz	3	-
+57	7.12	ch-tools-Python	Python-3.14.7	si	Python-3.14.7.tar.xz	3	-
+58	7.13	ch-tools-texinfo	Texinfo-7.3	si	texinfo-7.3.tar.xz	3	-
+59	7.14	ch-tools-util-linux	Util-linux-2.42.2	si	util-linux-2.42.2.tar.xz	4	-
+60	7.15	ch-tools-cleanup	Cleaning up and Saving the Temporary System	no	-	6	INTERACTIVO
+61	8.1	ch-system-introduction	Introduction	no	-	0	-
+62	8.2	ch-system-pkgmgt	Package Management	no	-	3	-
+63	8.3	ch-system-man-pages	Man-pages-6.18	si	man-pages-6.18.tar.xz	2	-
+64	8.4	ch-system-iana-etc	Iana-Etc-20260805	si	iana-etc-20260805.tar.gz	1	-
+65	8.5	ch-system-glibc	Glibc-2.44	si	glibc-2.44.tar.xz	23	INTERACTIVO REEMPLAZAR TESTS
+66	8.6	ch-system-zlib	Zlib-1.3.2	si	zlib-1.3.2.tar.gz	5	TESTS
+67	8.7	ch-system-bzip2	Bzip2-1.0.8	si	bzip2-1.0.8.tar.gz	10	-
+68	8.8	ch-system-xz	Xz-5.8.3	si	xz-5.8.3.tar.xz	4	TESTS
+69	8.9	ch-system-lz4	Lz4-1.10.0	si	lz4-1.10.0.tar.gz	3	TESTS
+70	8.10	ch-system-zstd	Zstd-1.5.7	si	zstd-1.5.7.tar.gz	4	TESTS
+71	8.11	ch-system-file	File-5.48	si	file-5.48.tar.gz	4	TESTS
+72	8.12	ch-system-readline	Readline-8.3	si	readline-8.3.tar.gz	7	-
+73	8.13	ch-system-pcre2	Pcre2-10.47	si	pcre2-10.47.tar.bz2	4	TESTS
+74	8.14	ch-system-m4	M4-1.4.21	si	m4-1.4.21.tar.xz	4	TESTS
+75	8.15	ch-system-bc	Bc-7.0.3	si	bc-7.0.3.tar.xz	4	TESTS
+76	8.16	ch-system-flex	Flex-2.6.4	si	flex-2.6.4.tar.gz	5	TESTS
+77	8.17	ch-system-tcl	Tcl-8.6.18	si	tcl8.6.18-src.tar.gz	9	TESTS
+78	8.18	ch-system-expect	Expect-5.45.4	si	expect5.45.4.tar.gz	6	TESTS
+79	8.19	ch-system-dejagnu	DejaGNU-1.6.3	si	dejagnu-1.6.3.tar.gz	4	TESTS
+80	8.20	ch-system-ninja	Ninja-1.13.2	si	ninja-1.13.2.tar.gz	3	-
+81	8.21	ch-system-pkgconf	Pkgconf-3.0.5	si	pkgconf-3.0.5.tar.xz	6	TESTS
+82	8.22	ch-system-binutils	Binutils-2.47	si	binutils-2.47.tar.xz	7	TESTS
+83	8.23	ch-system-gmp	GMP-6.3.0	si	gmp-6.3.0.tar.xz	7	TESTS
+84	8.24	ch-system-mpfr	MPFR-4.2.2	si	mpfr-4.2.2.tar.xz	4	TESTS
+85	8.25	ch-system-mpc	MPC-1.4.1	si	mpc-1.4.1.tar.xz	4	TESTS
+86	8.26	ch-system-attr	Attr-2.6.0	si	attr-2.6.0.tar.gz	4	TESTS
+87	8.27	ch-system-acl	Acl-2.4.0	si	acl-2.4.0.tar.xz	4	TESTS
+88	8.28	ch-system-libcap	Libcap-2.78	si	libcap-2.78.tar.xz	4	TESTS
+89	8.29	ch-system-libxcrypt	Libxcrypt-4.5.2	si	libxcrypt-4.5.2.tar.xz	6	TESTS
+90	8.30	ch-system-shadow	Shadow-4.20.2	si	shadow-4.20.2.tar.xz	11	INTERACTIVO
+91	8.31	ch-system-gawk	Gawk-5.4.1	si	gawk-5.4.1.tar.xz	7	TESTS
+92	8.32	ch-system-gcc	GCC-16.2.0	si	gcc-16.2.0.tar.xz	20	TESTS
+93	8.33	ch-system-ncurses	Ncurses-6.6	si	ncurses-6.6.tar.gz	7	-
+94	8.34	ch-system-sed	Sed-4.10	si	sed-4.10.tar.xz	4	TESTS
+95	8.35	ch-system-psmisc	Psmisc-23.7	si	psmisc-23.7.tar.xz	4	TESTS
+96	8.36	ch-system-gettext	Gettext-1.0	si	gettext-1.0.tar.xz	4	TESTS
+97	8.37	ch-system-bison	Bison-3.8.2	si	bison-3.8.2.tar.xz	4	TESTS
+98	8.38	ch-system-grep	Grep-3.12	si	grep-3.12.tar.xz	5	TESTS
+99	8.39	ch-system-bash	Bash-5.3	si	bash-5.3.tar.gz	6	INTERACTIVO TESTS
+100	8.40	ch-system-libtool	Libtool-2.6.2	si	libtool-2.6.2.tar.xz	5	TESTS
+101	8.41	ch-system-gdbm	GDBM-1.26	si	gdbm-1.26.tar.gz	4	TESTS
+102	8.42	ch-system-gperf	Gperf-3.3	si	gperf-3.3.tar.gz	4	TESTS
+103	8.43	ch-system-expat	Expat-2.8.3	si	expat-2.8.3.tar.xz	5	TESTS
+104	8.44	ch-system-inetutils	Inetutils-2.8	si	inetutils-2.8.tar.gz	6	TESTS
+105	8.45	ch-system-less	Less-704	si	less-704.tar.gz	4	TESTS
+106	8.46	ch-system-perl	Perl-5.44.0	si	perl-5.44.0.tar.xz	5	TESTS
+107	8.47	ch-system-autoconf	Autoconf-2.73	si	autoconf-2.73.tar.xz	4	TESTS
+108	8.48	ch-system-automake	Automake-1.18.1	si	automake-1.18.1.tar.xz	4	TESTS
+109	8.49	ch-system-openssl	OpenSSL-4.0.1	si	openssl-4.0.1.tar.gz	6	TESTS
+110	8.50	ch-system-libelf	Libelf from Elfutils-0.195	si	elfutils-0.195.tar.bz2	4	TESTS
+111	8.51	ch-system-libffi	Libffi-3.8.0	si	libffi-3.8.0.tar.gz	4	TESTS
+112	8.52	ch-system-sqlite	Sqlite-3530400	si	sqlite-autoconf-3530400.tar.gz	5	-
+113	8.53	ch-system-mpdecimal	mpdecimal-4.0.1	si	mpdecimal-4.0.1.tar.gz	4	TESTS
+114	8.54	ch-system-Python	Python-3.14.7	si	Python-3.14.7.tar.xz	7	TESTS
+115	8.55	ch-system-flit-core	Flit-Core-4.0.2	si	flit_core-4.0.2.tar.gz	2	-
+116	8.56	ch-system-packaging	Packaging-26.3	si	packaging-26.3.tar.gz	2	-
+117	8.57	ch-system-wheel	Wheel-0.48.0	si	wheel-0.48.0.tar.gz	2	-
+118	8.58	ch-system-setuptools	Setuptools-84.0.0	si	setuptools-84.0.0.tar.gz	2	-
+119	8.59	ch-system-meson	Meson-1.12.0	si	meson-1.12.0.tar.gz	2	-
+120	8.60	ch-system-kmod	Kmod-34.2	si	kmod-34.2.tar.xz	3	-
+121	8.61	ch-system-coreutils	Coreutils-9.11	si	coreutils-9.11.tar.xz	10	TESTS
+122	8.62	ch-system-diffutils	Diffutils-3.12	si	diffutils-3.12.tar.xz	4	TESTS
+123	8.63	ch-system-findutils	Findutils-4.11.0	si	findutils-4.11.0.tar.xz	4	TESTS
+124	8.64	ch-system-groff	Groff-1.24.1	si	groff-1.24.1.tar.gz	4	REEMPLAZAR TESTS
+125	8.65	ch-system-grub	GRUB-2.14	si	grub-2.14.tar.xz	13	-
+126	8.66	ch-system-gzip	Gzip-1.14	si	gzip-1.14.tar.xz	4	TESTS
+127	8.67	ch-system-iproute2	IPRoute2-7.1.0	si	iproute2-7.1.0.tar.xz	4	-
+128	8.68	ch-system-kbd	Kbd-2.10.0	si	kbd-2.10.0.tar.xz	7	TESTS
+129	8.69	ch-system-libpipeline	Libpipeline-1.5.8	si	libpipeline-1.5.8.tar.gz	3	-
+130	8.70	ch-system-make	Make-4.4.1	si	make-4.4.1.tar.gz	4	TESTS
+131	8.71	ch-system-patch	Patch-2.8	si	patch-2.8.tar.xz	4	TESTS
+132	8.72	ch-system-tar	Tar-1.35	si	tar-1.35.tar.xz	5	TESTS
+133	8.73	ch-system-texinfo	Texinfo-7.3	si	texinfo-7.3.tar.xz	6	TESTS
+134	8.74	ch-system-vim	Vim-9.2.1025	si	vim-9.2.1025.tar.gz	10	TESTS
+135	8.75	ch-system-markupsafe	MarkupSafe-3.0.3	si	markupsafe-3.0.3.tar.gz	2	-
+136	8.76	ch-system-jinja2	Jinja2-3.1.6	si	jinja2-3.1.6.tar.gz	2	-
+137	8.77	ch-system-systemd	Systemd-261.2	si	systemd-261.2.tar.gz	8	TESTS
+138	8.78	ch-system-dbus	D-Bus-1.16.2	si	dbus-1.16.2.tar.xz	5	TESTS
+139	8.79	ch-system-man-db	Man-DB-2.13.1	si	man-db-2.13.1.tar.xz	4	TESTS
+140	8.80	ch-system-procps	Procps-ng-4.0.7	si	procps-ng-4.0.7.tar.xz	4	TESTS
+141	8.81	ch-system-util-linux	Util-linux-2.42.2	si	util-linux-2.42.2.tar.xz	5	TESTS
+142	8.82	ch-system-e2fsprogs	E2fsprogs-1.47.4	si	e2fsprogs-1.47.4.tar.gz	9	TESTS
+143	8.83	ch-system-aboutdebug	About Debugging Symbols	no	-	0	-
+144	8.84	ch-system-stripping	Stripping	no	-	1	-
+145	8.85	ch-system-cleanup	Cleaning Up	no	-	4	-
+146	9.1	ch-config-introduction	Introduction	no	-	0	-
+147	9.2	ch-config-network	General Network Configuration	no	-	9	REEMPLAZAR
+148	9.3	ch-config-udev	Overview of Device and Module Handling	no	-	0	-
+149	9.4	ch-config-symlinks	Managing Devices	no	-	2	-
+150	9.5	ch-config-clock	Configuring the System Clock	no	-	6	-
+151	9.6	ch-config-console	Configuring the Linux Console	no	-	4	-
+152	9.7	ch-config-locale	Configuring the System Locale	no	-	7	REEMPLAZAR
+153	9.8	ch-config-inputrc	Creating the /etc/inputrc File	no	-	1	-
+154	9.9	ch-config-shells	Creating the /etc/shells File	no	-	1	-
+155	9.10	ch-config-systemd-custom	Systemd Usage and Configuration	no	-	5	-
+156	10.1	ch-bootable-introduction	Introduction	no	-	0	-
+157	10.2	ch-bootable-fstab	Creating the /etc/fstab File	no	-	2	REEMPLAZAR
+158	10.3	ch-bootable-kernel	Linux-7.1.8	si	linux-7.1.8.tar.xz	9	-
+159	10.4	ch-bootable-grub	Using GRUB to Set Up the Boot Process	no	-	7	REEMPLAZAR
+160	11.1	ch-finish-theend	The End	no	-	3	-
+161	11.2	ch-finish-getcounted	Get Counted	no	-	0	-
+162	11.3	ch-finish-reboot	Rebooting the System	no	-	4	INTERACTIVO
+163	11.4	ch-finish-whatnow	Additional Resources	no	-	0	-
+164	11.5	afterlfs	Getting Started After LFS	no	-	0	-

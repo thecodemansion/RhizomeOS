@@ -1,0 +1,142 @@
+# Rhizome OS
+
+*Read in English: [README.md](README.md)*
+
+Un sistema operativo de código abierto pensado para agentes de IA, no para personas que teclean comandos.
+Los agentes hacen el trabajo y las personas supervisan.
+
+> **Estado: muy temprano.** De momento, este repositorio construye el sistema base, [Linux From Scratch](https://www.linuxfromscratch.org/)
+> 13.1 (systemd), con scripts que automatizan el libro. La capa de agentes que se describe abajo todavía no existe: es el plan.
+
+## La idea
+
+Los sistemas operativos están hechos para que una persona se siente y teclee. Los agentes de IA los usan igual:
+- escriben en una shell;
+- tienen todos los permisos o ninguno;
+- nada de lo que hacen se puede deshacer;
+- las claves de las APIs están en variables de entorno.
+
+Rhizome OS empieza por el otro lado:
+
+- **Encargas, no tecleas.** «Cada lunes pasa al CRM las facturas de proveedores que lleguen al correo» se convierte en
+  un agente que vive en el sistema.
+- **Todo se puede deshacer.** Cada tarea va sobre una copia instantánea del sistema de archivos. Si sale mal, vuelve atrás con un clic, o solo.
+- **Permisos por agente**, como las apps del móvil. Lo peligroso se lo pregunta antes a una persona.
+- **Un cerebro local.** Un modelo que corre en la propia máquina (Gemma 4 12B en Ollama, afinado para el SO), para que el sistema
+  funcione sin internet y sin pagar. Los modelos de la nube son opcionales.
+- **Presupuesto y auditoría.** Cada agente tiene un límite de gasto, y cada acción queda registrada.
+
+## Arquitectura prevista
+
+| Capa | Qué hace |
+|---|---|
+| 0. Núcleo | Linux con cgroups v2, namespaces, seccomp, Landlock, eBPF y btrfs |
+| 1. Herramientas | Herramientas tipadas para agentes (MCP, JSON Schema). La shell se queda |
+| 2. Agentes | Identidad, capacidades, sandbox y presupuesto de cada agente |
+| 3. Deshacer | Copias instantáneas antes de cada tarea y registro de auditoría |
+| 4. Modelos | Los modelos como recurso del sistema: el modelo local y una pasarela hacia Anthropic, OpenAI, Gemini, Groq, Ollama y cualquier endpoint compatible con OpenAI. Las claves se quedan en la pasarela; los agentes nunca las ven |
+| 5. Personas | Un escritorio de supervisión con aspecto de Windows 11 (Xfce con temas libres de estilo Fluent): aprobaciones, actividad, historial para deshacer |
+
+## Lo que traerá de serie
+
+- **Modelo local:** `rhizome:12b`, que es Gemma 4 12B (Apache-2.0) afinado para el SO. En equipos sin GPU, `gemma4:e4b`.
+- **Agente programador:** [Hermes Agent](https://hermes-agent.nousresearch.com/) (MIT).
+- **Navegadores:**
+  - [Lightpanda](https://lightpanda.io/), sin pantalla y pensado para agentes;
+  - Firefox y Chromium.
+  - Google Chrome no se puede redistribuir, así que tendrá un instalador opcional.
+- **Herramientas de PDF:** pdfcraft.
+- **Herramientas de seguridad:** las de Kali Linux, en un contenedor aislado. Los agentes solo pueden atacar las direcciones declaradas como objetivos, y explotar un fallo necesita aprobación.
+- **Escritorio remoto:** RDP en el puerto 3389 con xrdp. Viene **desactivado de serie**, y solo una persona puede activarlo.
+- **Programas de Windows y .NET:** Wine (WoW64) y .NET 10.
+- **Gráficos:** un motor gráfico propio, sobre X11.
+- **Idiomas:** inglés y español desde la primera versión. Las traducciones van con gettext. Lo que leen las máquinas (herramientas, campos JSON) sigue en inglés.
+
+## Avance
+
+| Paso | Estado |
+|---|---|
+| LFS capítulos 2–4: anfitrión, disco virtual, fuentes (94 archivos verificados) | ✅ |
+| LFS capítulos 5–6: compilador cruzado y herramientas temporales | ✅ |
+| LFS capítulo 7: chroot y herramientas extra | ✅ |
+| LFS capítulo 8: el sistema de verdad (~80 paquetes) | ⏳ en marcha |
+| LFS capítulos 9–11: configuración, kernel, GRUB, primer arranque | ⬜ |
+| BLFS: certificados, red, X11, Xfce | ⬜ |
+| `agentd`, la capa de agentes. Primer hito: unas 10 herramientas MCP, sandbox, copia y vuelta atrás, auditoría | ⬜ |
+| Modelo local y afinado | ⬜ |
+
+El registro detallado de la construcción y las decisiones está en [ESTADO.md](ESTADO.md).
+
+## Construir el sistema base
+
+Se construye desde Windows, dentro de WSL2.
+
+**Requisitos:**
+- Windows 10 u 11 con WSL2 y la distro `Ubuntu-24.04`;
+- permisos de administrador, para enganchar el disco virtual;
+- unos 45 GB libres.
+
+En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte a bash.
+
+**Pasos:**
+
+1. **El libro.** Descarga tres archivos de <https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/> en `libro/`:
+   `LFS-BOOK-13.1-NOCHUNKS.html`, `wget-list` y `md5sums`.
+2. **El disco.** Ejecuta `powershell -ExecutionPolicy Bypass -File scripts\montar-disco.ps1`. Hace tres cosas:
+   - crea `disco/lfs.vhdx`, un disco dinámico de hasta 40 GB;
+   - lo engancha a WSL;
+   - monta en `/mnt/lfs` la partición ext4 con etiqueta `LFS`.
+
+   Solo formatea un disco de 40 GB vacío y sin particiones. Hay que volver a ejecutarlo después de cada reinicio.
+3. **Fuentes:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap03-fuentes.sh`
+4. **Preparación:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap04-preparacion.sh`
+5. **Compilar:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/construir.sh 5`, y luego lo mismo con `6`, `7` y `8`.
+   Salta lo que ya está hecho, así que tras un fallo se arregla y se vuelve a lanzar el mismo comando.
+
+Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
+En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.
+
+### Cómo funciona
+
+Los comandos no se copian a mano: `scripts/extraer-libro.py` lee el HTML del libro y escribe un script por sección en
+`scripts/libro/`, más un índice, `indice.tsv`.
+
+`construir.sh` ejecuta cada script donde toca:
+- como usuario `lfs` en los capítulos 5–6;
+- dentro del chroot en los capítulos 7–8.
+
+Cada excepción tiene su motivo al lado, en `modo_de()`, `quitar_bloques()` y `reemplazos()`. Son excepciones los bloques que no son pasos, lo interactivo y huecos como la zona horaria.
+Los tests se ejecutan pero no paran la compilación: su código de salida queda en el log.
+
+## Estructura
+
+```
+ESTADO.md                 registro de la construcción y decisiones
+scripts/
+  montar-disco.ps1        crea y engancha el disco virtual (Windows, como administrador)
+  lfs-disco.sh            monta la partición LFS en WSL
+  cap03-fuentes.sh        descarga y verifica las fuentes (capítulo 3)
+  cap04-preparacion.sh    carpetas y usuario lfs (capítulo 4)
+  extraer-libro.py        convierte el HTML del libro en un script por sección
+  construir.sh            compila los capítulos 5 a 8
+  libro/                  los comandos extraídos, indice.tsv y su licencia
+```
+
+Algunas carpetas no van a git:
+- `disco/`, el disco virtual con el sistema entero;
+- `logs/`;
+- `libro/`, el libro descargado;
+- `copias/`, las copias de seguridad.
+
+## Licencias
+
+- **El código propio de Rhizome OS:** la licencia está por decidir.
+- **`scripts/libro/`:** estos comandos están sacados de *Linux From Scratch*, © 1999–2026 Gerard Beekmans, con licencia MIT
+  (ver [scripts/libro/LICENSE-LFS.txt](scripts/libro/LICENSE-LFS.txt)). El libro en sí (CC BY-NC-SA 2.0) no se incluye.
+- **Los paquetes:** cada uno conserva su licencia. Las imágenes que se publiquen irán con su código fuente.
+- **El escritorio:** imita el aspecto de Windows 11 con temas libres y no lleva archivos ni logotipos de Microsoft.
+- Linux® es una marca registrada de Linus Torvalds.
+
+## Contacto
+
+contacto@fablegames.net

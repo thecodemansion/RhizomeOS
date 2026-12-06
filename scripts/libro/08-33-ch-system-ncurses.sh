@@ -1,0 +1,45 @@
+# 8.33. Ncurses-6.6
+# id: ch-system-ncurses
+# paquete: ncurses-6.6.tar.gz
+
+# --- bloque 1 ---
+./configure --prefix=/usr           \
+            --mandir=/usr/share/man \
+            --with-shared           \
+            --without-debug         \
+            --without-normal        \
+            --with-cxx-shared       \
+            --enable-pc-files       \
+            --with-pkg-config-libdir=/usr/lib/pkgconfig
+
+# --- bloque 2 ---
+make
+
+# --- bloque 3 ---
+make DESTDIR=$PWD/dest install
+sed -e 's/^#if.*XOPEN.*$/#if 1/' \
+    -i dest/usr/include/curses.h
+cp --remove-destination -av dest/* /
+
+# --- bloque 4 ---
+for lib in ncurses form panel menu ; do
+    ln -sfv lib${lib}w.so /usr/lib/lib${lib}.so
+    ln -sfv ${lib}w.pc    /usr/lib/pkgconfig/${lib}.pc
+done
+
+# --- bloque 5 ---
+ln -sfv libncursesw.so /usr/lib/libcurses.so
+
+# --- bloque 6 ---
+cp -v -R doc -T /usr/share/doc/ncurses-6.6
+
+# --- bloque 7 ---
+make distclean
+./configure --prefix=/usr    \
+            --with-shared    \
+            --without-normal \
+            --without-debug  \
+            --without-cxx-binding \
+            --with-abi-version=5
+make sources libs
+cp -av lib/lib*.so.5* /usr/lib

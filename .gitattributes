@@ -1,0 +1,10 @@
+# Los scripts se ejecutan en Linux (WSL y chroot): siempre con finales de línea LF,
+# aunque se clone en Windows con core.autocrlf=true.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.tsv  text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+.git*  text eol=lf
+# PowerShell, con CRLF como en Windows.
+*.ps1  text eol=crlf

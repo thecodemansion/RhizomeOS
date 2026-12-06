@@ -1,0 +1,142 @@
+# Rhizome OS
+
+*Leer en español: [README.es.md](README.es.md)*
+
+An open-source operating system built for AI agents rather than for people typing commands.
+Agents do the work and people supervise.
+
+> **Status: very early.** For now this repository builds the base system, [Linux From Scratch](https://www.linuxfromscratch.org/)
+> 13.1 (systemd), with scripts that automate the book. None of the agent layer described below exists yet: it is the plan.
+
+## The idea
+
+Operating systems are designed for a person who sits down and types. AI agents use them the same way:
+- they type into a shell;
+- they get either every permission or none;
+- nothing they do can be undone;
+- API keys sit in environment variables.
+
+Rhizome OS starts from the other end:
+
+- **You delegate, you don't type.** "Every Monday, file the supplier invoices from my mail into the CRM"
+  becomes an agent that lives in the system.
+- **Everything can be undone.** Every task runs on a filesystem snapshot. A bad run rolls back with one click, or on its own.
+- **Permissions per agent**, like apps on a phone. Risky actions ask a person first.
+- **A local brain.** A model running on the machine itself (Gemma 4 12B on Ollama, fine-tuned for the OS) lets the system work
+  offline and at no cost. Cloud models are optional.
+- **Budgets and audit.** Every agent has a spending limit, and every action is logged.
+
+## Planned architecture
+
+| Layer | What it does |
+|---|---|
+| 0. Kernel | Linux with cgroups v2, namespaces, seccomp, Landlock, eBPF and btrfs |
+| 1. Tools | Typed tools for agents (MCP, JSON Schema). The shell stays |
+| 2. Agents | Identity, capabilities, sandbox and budget for each agent |
+| 3. Undo | Snapshots before every task, and an audit log |
+| 4. Models | Models as a system resource: the local model, plus a gateway to Anthropic, OpenAI, Gemini, Groq, Ollama and any OpenAI-compatible endpoint. API keys stay in the gateway; agents never see them |
+| 5. People | A supervision desktop that looks like Windows 11 (Xfce with free Fluent-style themes): approvals, activity, undo history |
+
+## Planned to ship with
+
+- **Local model:** `rhizome:12b`, which is Gemma 4 12B (Apache-2.0) fine-tuned for the OS. Machines without a GPU get `gemma4:e4b`.
+- **Coding agent:** [Hermes Agent](https://hermes-agent.nousresearch.com/) (MIT).
+- **Browsers:**
+  - [Lightpanda](https://lightpanda.io/), headless and built for agents;
+  - Firefox and Chromium.
+  - Google Chrome can't be redistributed, so it gets an optional installer.
+- **PDF tools:** pdfcraft.
+- **Security tools:** the Kali Linux tools in an isolated container. Agents can only target addresses declared in a scope, and exploitation needs approval.
+- **Remote desktop:** RDP on port 3389 via xrdp. It is **off by default**, and only a person can turn it on.
+- **Windows and .NET programs:** Wine (WoW64) and .NET 10.
+- **Graphics:** a graphics engine of its own, running on X11.
+- **Languages:** English and Spanish from the first release. Translations use gettext. Machine-facing names (tools, JSON fields) stay in English.
+
+## Progress
+
+| Step | Status |
+|---|---|
+| LFS chapters 2–4: host, virtual disk, sources (94 files verified) | ✅ |
+| LFS chapters 5–6: cross toolchain and temporary tools | ✅ |
+| LFS chapter 7: chroot and extra tools | ✅ |
+| LFS chapter 8: the real system (~80 packages) | ⏳ in progress |
+| LFS chapters 9–11: configuration, kernel, GRUB, first boot | ⬜ |
+| BLFS: certificates, networking, X11, Xfce | ⬜ |
+| `agentd`, the agent layer. First milestone: about 10 MCP tools, sandbox, snapshot and rollback, audit | ⬜ |
+| Local model and fine-tuning | ⬜ |
+
+Detailed build log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
+
+## Building the base system
+
+The build runs on Windows, inside WSL2. Script names and comments are in Spanish for now.
+
+**Requirements:**
+- Windows 10 or 11 with WSL2 and the `Ubuntu-24.04` distro;
+- administrator rights, to attach the virtual disk;
+- about 45 GB free.
+
+In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bash.
+
+**Steps:**
+
+1. **The book.** Download three files from <https://www.linuxfromscratch.org/lfs/downloads/stable-systemd/> into `libro/`:
+   `LFS-BOOK-13.1-NOCHUNKS.html`, `wget-list` and `md5sums`.
+2. **The disk.** Run `powershell -ExecutionPolicy Bypass -File scripts\montar-disco.ps1`. It does three things:
+   - creates `disco/lfs.vhdx`, a dynamic disk of up to 40 GB;
+   - attaches it to WSL;
+   - mounts the ext4 partition labelled `LFS` on `/mnt/lfs`.
+
+   It only formats a 40 GB disk that is empty and has no partitions. Run it again after every reboot.
+3. **Sources:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap03-fuentes.sh`
+4. **Preparation:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap04-preparacion.sh`
+5. **Build:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/construir.sh 5`, then the same with `6`, `7` and `8`.
+   Finished sections are skipped, so after a failure you fix it and run the same command again.
+
+Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
+On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
+
+### How the build works
+
+The commands are not copied by hand: `scripts/extraer-libro.py` reads the book's HTML and writes one script per section
+into `scripts/libro/`, plus an index, `indice.tsv`.
+
+`construir.sh` runs those scripts in the right place:
+- as the `lfs` user for chapters 5–6;
+- inside the chroot for chapters 7–8.
+
+Each exception has its reason next to it, in `modo_de()`, `quitar_bloques()` and `reemplazos()`. Exceptions are blocks that are not meant to run, interactive steps and placeholders such as the time zone.
+Test suites run but don't stop the build; their exit code goes into the log.
+
+## Repository layout
+
+```
+ESTADO.md                 build log and decisions (Spanish)
+scripts/
+  montar-disco.ps1        creates and attaches the virtual disk (Windows, elevated)
+  lfs-disco.sh            mounts the LFS partition in WSL
+  cap03-fuentes.sh        downloads and verifies the sources (chapter 3)
+  cap04-preparacion.sh    directories and the lfs user (chapter 4)
+  extraer-libro.py        turns the book's HTML into one script per section
+  construir.sh            builds chapters 5 to 8
+  libro/                  the extracted commands, indice.tsv and their license
+```
+
+Some folders are not in git:
+- `disco/`, the virtual disk with the whole system;
+- `logs/`;
+- `libro/`, the downloaded book;
+- `copias/`, backups.
+
+## Licenses
+
+- **Rhizome OS's own code:** the license has not been chosen yet.
+- **`scripts/libro/`:** these commands are extracted from *Linux From Scratch*, © 1999–2026 Gerard Beekmans, under the MIT License
+  (see [scripts/libro/LICENSE-LFS.txt](scripts/libro/LICENSE-LFS.txt)). The book itself (CC BY-NC-SA 2.0) is not included.
+- **Packages:** every package keeps its own license. Released images will come with the corresponding source code.
+- **The desktop:** it imitates the look of Windows 11 with free themes and contains no Microsoft files or logos.
+- Linux® is a registered trademark of Linus Torvalds.
+
+## Contact
+
+contacto@fablegames.net
