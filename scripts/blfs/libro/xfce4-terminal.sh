@@ -2,7 +2,7 @@
 # id: xfce4-terminal
 # descarga: https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-1.2.0.tar.xz
 # md5: 1662d52f7ffdcfde7c4ef76fd2358947
-# obligatorias: libxfce4ui-4.20.2
+# obligatorias: libxfce4ui-4.20.2, VTE-0.84.1
 # recomendadas: -
 # opcionales: -
 

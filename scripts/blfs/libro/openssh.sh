@@ -4,7 +4,7 @@
 # md5: a95119f402dfa0166c9dd1237239085c
 # obligatorias: -
 # recomendadas: -
-# opcionales: GDB-17.2, Linux-PAM-1.7.2, Shadow-4.20.2, Xorg Applications, Net-tools-2.10
+# opcionales: GDB-17.2, Linux-PAM-1.7.2, Shadow-4.20.2, Xorg Applications, Setting up the Xorg Build Environment, MIT Kerberos V5-1.22.2, Net-tools-2.10, Sysstat-12.7.9
 
 # --- bloque 1 (como root) ---
 install -v -g sys -m700 -d /var/lib/sshd &&

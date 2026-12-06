@@ -4,7 +4,7 @@
 # md5: ca596ff0a9be7fa655bb09cb05458644
 # obligatorias: libxfce4util-4.20.1
 # recomendadas: -
-# opcionales: GTK-Doc-1.36.1
+# opcionales: GTK-Doc-1.36.1, Vala-0.56.19
 
 # --- bloque 1 ---
 ./configure --prefix=/usr &&

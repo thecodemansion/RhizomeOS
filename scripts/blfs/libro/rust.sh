@@ -2,8 +2,8 @@
 # id: rust
 # descarga: https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz
 # md5: c6fc3febcd3b1235cf4f00c3e05559b3
-# obligatorias: CMake-4.4.2
-# recomendadas: libssh2-1.11.1
+# obligatorias: CMake-4.4.2, cURL-8.21.0
+# recomendadas: libssh2-1.11.1, LLVM-22.1.8, The Bash Shell Startup Files
 # opcionales: GDB-17.2, GCC-16.2.0
 
 # --- bloque 1 (como root) ---

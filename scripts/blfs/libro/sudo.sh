@@ -4,7 +4,7 @@
 # md5: dcbf46f739ae06b076e1a11cbb271a10
 # obligatorias: -
 # recomendadas: -
-# opcionales: Linux-PAM-1.7.2, OpenLDAP-2.7.0
+# opcionales: Linux-PAM-1.7.2, MIT Kerberos V5-1.22.2, OpenLDAP-2.7.0, Chapter 21. Mail Server Software
 
 # --- bloque 1 ---
 sed -e 's/\([->.a-zA-Z_]*\)->length/ASN1_STRING_length(\1)/' \

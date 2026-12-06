@@ -4,7 +4,7 @@
 # md5: c08173c8e1d2cc79428d931c13ffda59
 # obligatorias: -
 # recomendadas: -
-# opcionales: libpng-1.6.58
+# opcionales: libpng-1.6.58, GTK-3.24.52
 
 # --- bloque 1 ---
 mkdir build &&

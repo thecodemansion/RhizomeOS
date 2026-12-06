@@ -42,7 +42,7 @@ def deps(s, clase):
     """Dependencias de una clase (required, recommended, optional): los títulos de sus enlaces."""
     out = []
     for p in re.findall(r'<p class="%s">(.*?)</p>' % clase, s, re.S):
-        out += [html.unescape(x) for x in re.findall(r'class="xref" href="#[^"]+" title=\s*"([^"]+)"', p)]
+        out += [html.unescape(x) for x in re.findall(r'class=\s*"xref"\s+href=\s*"#[^"]+"\s+title=\s*"([^"]+)"', p)]
     return out
 
 def extras(s):
@@ -51,11 +51,12 @@ def extras(s):
     if not m:
         return []
     out = []
-    for trozo in re.split(r'(?=<a class="ulink" href=)', m.group(1))[1:]:
-        u = re.match(r'<a class="ulink" href=\s*"([^"]+)"', trozo).group(1)
+    # El HTML corta las líneas largas en cualquier espacio, también entre «class="ulink"» y «href=»: \s+
+    for trozo in re.split(r'(?=<a class="ulink"\s+href=)', m.group(1))[1:]:
+        u = re.match(r'<a class="ulink"\s+href=\s*"([^"]+)"', trozo).group(1)
         if u.endswith('/'):        # un enlace a una carpeta (una página de descargas), no un archivo
             continue
-        md5 = re.search(r'Download MD5 sum: ([0-9a-f]{32})', trozo, re.I)
+        md5 = re.search(r'Download\s+MD5\s+sum:\s+([0-9a-f]{32})', trozo, re.I)
         out.append((u, md5.group(1) if md5 else '-'))
     return out
 
@@ -64,10 +65,10 @@ indice = []
 for pid in ids:
     s = seccion(pid)
     tit = texto(re.search(r'<h[23] class="(?:title|sect2)">(.*?)</h[23]>', s, re.S).group(1))
-    url = re.search(r'Download \(HTTPS?\): <a class="ulink" href=\s*"([^"]+)"', s)
+    url = re.search(r'Download\s+\(HTTPS?\):\s+<a\s+class="ulink"\s+href=\s*"([^"]+)"', s)
     url = url.group(1) if url else '-'
     # «sum» o «Sum», según el paquete; y solo antes de las Additional Downloads, que traen sus propios MD5
-    md5 = re.search(r'Download MD5 sum: ([0-9a-f]{32})', s.split('Additional Downloads')[0], re.I)
+    md5 = re.search(r'Download\s+MD5\s+sum:\s+([0-9a-f]{32})', s.split('Additional Downloads')[0], re.I)
     md5 = md5.group(1) if md5 else '-'
     req, rec, opt = deps(s, 'required'), deps(s, 'recommended'), deps(s, 'optional')
     bloques = []

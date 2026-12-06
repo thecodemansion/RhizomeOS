@@ -94,7 +94,8 @@ Experimental from-scratch variant (LFS):
 | Chapter 11: first boot in Hyper-V — **Rhizome OS 0.1 "tessera"** booted in 16 seconds, with its own `rhizome-xxxxxxxx` name and DHCP | ✅ |
 | After the book (BLFS): bash startup files with `ll` and a prompt that shows where you are; certificates, curl and wget; OpenSSH, keys only and never as root; sudo; an nftables firewall (not in the book) and the kernel rebuilt for it | ✅ |
 | BLFS phase A, X11: 54 packages up to `startx` (LLVM 22 with clang, Mesa 26 drawing on the CPU with llvmpipe, Xorg-Server 21.1), in 43 minutes; Spanish keyboard and the Hyper-V screen as the primary GPU | ✅ |
-| BLFS phases B–D: GTK 3, Xfce, a Windows 11 look and a graphical login | ⏳ |
+| BLFS phase B, GTK 3: 22 packages (Rust 1.97, cairo, pango, librsvg, GTK 3.24), in 35 minutes. Images open through glycin: decoders written in Rust, each in a bubblewrap sandbox with no network, which needed user namespaces in the kernel | ✅ |
+| BLFS phases C–D: Xfce, a Windows 11 look and a graphical login | ⏳ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -152,6 +153,23 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
    for Mesa, LLVM is optional, but without it there is no llvmpipe, the fast way to draw on the CPU.)
    To try it: log in as root on the Hyper-V console and type `startx`.
 
+   Phase B (GTK 3): `scripts/blfs/02-perfil-d.sh` again (it now also installs the path functions Rust uses),
+   `scripts/blfs/09-kernel-userns.sh` and the first 22 packages of the Xfce plan this lists, with `gdk-pixbuf@2` after
+   `glycin` (the book has gdk-pixbuf rebuilt once glycin is there):
+   ```
+   L=libro/blfs/BLFS-BOOK-13.1-systemd-nochunks.html
+   H=libtasn1,p11-kit,make-ca,libunistring,libidn2,libpsl,curl,wget,openssh,libmnl,jansson,sudo,systemd,shadow,dbus,postlfs-config-profile
+   A=$(py scripts/dependencias-blfs.py $L --hecho $H --sin linux-pam --anade mesa:llvm xinit 2>/dev/null | cut -f1 | paste -sd,)
+   py scripts/dependencias-blfs.py $L --hecho $H,$A \
+      --sin linux-pam,gtk4,qt6,cups,pipewire,pulseaudio,gstreamer10,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-desktop-portal-gnome,xdg-desktop-portal-wlr,xdg-desktop-portal-lxqt,graphviz,xscreensaver,notification-daemon,lxqt-notificationd,libheif,libjxl \
+      --anade glycin:librsvg \
+      xfce4-session xfce4-terminal xfwm4 xfce4-settings xfce4-appfinder tumbler xfce4-notifyd xfce4-power-manager mousepad
+   ```
+   (`--sin`: GTK 4 and Qt 6, which Xfce does not use; printing, sound, portals and XScreenSaver, which come later;
+   Graphviz, which only draws diagrams for documentation (hence Vala with `--disable-valadoc`); the other two
+   notification daemons, since Xfce's is used; **libheif**, because it opens HEIC, which is H.265 and patented; and
+   libjxl, optional for now. `--anade glycin:librsvg`: the book's order, librsvg before glycin, which uses it for SVG.)
+
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
 
@@ -201,7 +219,8 @@ scripts/                  the experimental LFS variant
   blfs-paquete.sh         downloads and builds one BLFS package inside the system
   blfs/                   after the book, one script per change (01 bash startup files, `ll` = `ls -l`;
                           02 /etc/profile.d; 03 the user who logs in over SSH; 04 kernel for the firewall;
-                          05 sudo; 06 the firewall; 07 kernel for X11 and Mesa; 08 Xorg settings)
+                          05 sudo; 06 the firewall; 07 kernel for X11 and Mesa; 08 Xorg settings;
+                          09 kernel with user namespaces, for bubblewrap)
   blfs/libro/             the commands extracted from BLFS, indice.tsv and their license
   blfs/propios/           our own recipes for what BLFS doesn't have (nftables, DejaVu fonts), in the same format
   libro/                  the extracted commands, indice.tsv and their license

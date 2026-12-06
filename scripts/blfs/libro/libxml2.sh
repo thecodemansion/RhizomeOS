@@ -4,7 +4,7 @@
 # md5: b7b0123654f86ebf630a5cbedaafdece
 # obligatorias: -
 # recomendadas: icu-78.3
-# opcionales: Doxygen-1.18.0
+# opcionales: Doxygen-1.18.0, libxslt-1.1.45
 # extra: https://www.w3.org/XML/Test/xmlts20130923.tar.gz -
 
 # --- bloque 1 ---

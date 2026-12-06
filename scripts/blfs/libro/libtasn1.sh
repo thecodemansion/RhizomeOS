@@ -4,7 +4,7 @@
 # md5: 2ee1d9f3aa66f1e308c46a283aa9a8c2
 # obligatorias: -
 # recomendadas: -
-# opcionales: GTK-Doc-1.36.1
+# opcionales: GTK-Doc-1.36.1, Valgrind-3.27.1
 
 # --- bloque 1 ---
 ./configure --prefix=/usr --disable-static &&

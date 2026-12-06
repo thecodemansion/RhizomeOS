@@ -4,7 +4,7 @@
 # md5: 1bccb985a7da01092bfb53bb5041e836
 # obligatorias: CMake-4.4.2
 # recomendadas: -
-# opcionales: FreeType-2.14.3, texlive-20260301-source
+# opcionales: FreeType-2.14.3, harfBuzz-14.3.1, Asciidoc-10.2.1, Doxygen-1.18.0, texlive-20260301-source, install-tl-unx
 
 # --- bloque 1 ---
 sed -i '/cmptest/d' tests/CMakeLists.txt

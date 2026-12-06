@@ -2,7 +2,7 @@
 # id: xorg-env
 # descarga: -
 # md5: -
-# obligatorias: -
+# obligatorias: The Bash Shell Startup Files
 # recomendadas: -
 # opcionales: -
 

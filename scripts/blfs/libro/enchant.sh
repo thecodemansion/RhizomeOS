@@ -2,9 +2,9 @@
 # id: enchant
 # descarga: https://github.com/rrthomas/enchant/releases/download/v2.8.19/enchant-2.8.19.tar.gz
 # md5: b06fe4ea79687202ec58ce58bd4f5867
-# obligatorias: Aspell-0.60.8.2
+# obligatorias: Aspell-0.60.8.2, GLib-2.88.3, Vala-0.56.19
 # recomendadas: -
-# opcionales: dbus-glib-0.114
+# opcionales: dbus-glib-0.114, Doxygen-1.18.0
 
 # --- bloque 1 ---
 ./configure --prefix=/usr     \

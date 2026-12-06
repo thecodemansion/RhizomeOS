@@ -4,7 +4,7 @@
 # md5: e033195d90d0803063f3fecc77148124
 # obligatorias: -
 # recomendadas: -
-# opcionales: texlive-20260301-source
+# opcionales: texlive-20260301-source, install-tl-unx
 
 # --- bloque 1 ---
 ./configure --prefix=/usr    \

@@ -2,7 +2,7 @@
 # id: xorg7-app
 # descarga: https://www.x.org/pub/individual/app/
 # md5: -
-# obligatorias: libpng-1.6.58, xcb-util-0.4.1
+# obligatorias: libpng-1.6.58, Mesa-26.1.7, xbitmaps-1.1.4, xcb-util-0.4.1
 # recomendadas: -
 # opcionales: Linux-PAM-1.7.2
 

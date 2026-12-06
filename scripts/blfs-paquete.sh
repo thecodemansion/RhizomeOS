@@ -24,6 +24,8 @@
 # Uso (como root en WSL, con todo montado): blfs-paquete.sh <id>
 #      SECO=1 blfs-paquete.sh <id>   -> solo escribe el script de construcción en /tmp/blfs-seco/ para
 #                                       revisarlo; no hace falta el disco y no descarga ni ejecuta nada
+# Reconstruir: <id>@N (p. ej. gdk-pixbuf@2) usa la receta de <id> y tiene su propia marca de hecho y su log.
+# El libro lo pide a veces: gdk-pixbuf se construye antes que glycin y, cuando glycin está, otra vez para usarlo.
 set -uo pipefail
 export LFS=/mnt/lfs
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
@@ -31,6 +33,7 @@ CATALOGOS="$AQUI/scripts/blfs/propios $AQUI/scripts/blfs/libro"   # una receta p
 FUENTES=$LFS/sources/blfs
 NPROC=$(nproc)
 ID=${1:?Uso: blfs-paquete.sh <id> (uno de scripts/blfs/libro/indice.tsv o scripts/blfs/propios/indice.tsv)}
+BASE=${ID%@*}      # la receta: gdk-pixbuf@2 -> gdk-pixbuf
 SECO=${SECO:-}
 
 # ---------------------------------------------------------------------------------------
@@ -66,6 +69,15 @@ quitar_bloques() {
         llvm)        echo 6 ;;    # tests (necesitan una sesión de systemd --user)
         mesa)        echo 1 4 6 ;;  # 1: «lspci», para ver qué tarjeta hay; 4: tests; 6: documentación
         libinput)    echo 3 ;;    # documentación
+        # --- GTK 3 (fase B) ---
+        gdk-pixbuf)  echo 2 ;;    # documentación (Gi-DocGen)
+        pango)       echo 3 ;;    # documentación (Gi-DocGen); el 2, las páginas de manual, sí: docutils ya está
+        rust)        echo 4 5 6 ;;  # tests
+        librsvg)     echo 3 ;;    # tests
+        gtk3)        echo 5 6 ;;  # ~/.config/gtk-3.0 de quien teclea: el tema de iconos (oxygen, que no está), la
+                                  #   letra y flechas en las barras de desplazamiento. Son gustos de cada usuario;
+                                  #   el aspecto del sistema llega en la fase D
+        glycin)      echo 1 4 ;;  # 1: solo si Xorg va en /opt (aquí va en /usr); 4: documentación (Gi-DocGen)
     esac
 }
 
@@ -90,6 +102,19 @@ s|-D vulkan-drivers=auto|-D vulkan-drivers=""|
 /-D video-codecs=all/d
 EOF
         ;;
+        # Rust: el bloque 8 mueve el autocompletado de cargo a la carpeta de bash-completion, y si esa carpeta no
+        # existiera, «mv» lo dejaría con el nombre «completions». Se crea antes, por si acaso
+        rust) echo '/^mv -v \/etc\/bash_completion.d\/cargo/i install -vdm755 /usr/share/bash-completion/completions' ;;
+        # Vala sin valadoc (el que genera la documentación de las librerías hechas en Vala): pide Graphviz, que se deja
+        # fuera (--sin graphviz: solo dibuja diagramas para documentación). El libro: «--disable-valadoc: This option
+        # is required if Graphviz is not installed»
+        vala) echo 's|^./configure --prefix=/usr &&$|./configure --prefix=/usr --disable-valadoc \&\&|' ;;
+        # glycin: qué decodificadores. Por defecto, heif, image-rs, jxl y svg; el libro deja quitar los que no tengan su
+        # dependencia. Van image-rs (PNG, JPEG, GIF, WebP, TIFF, BMP, ICO...) y svg (con librsvg). Fuera heif (HEIC es
+        # H.265, con patentes: --sin libheif) y jxl (JPEG XL; libjxl, opcional por ahora).
+        # Ojo: el libro llama a la opción «-D glycin-loaders=...», pero en glycin 2.1.5 esa es un sí/no (compilar
+        # decodificadores o no) y la lista va en «loaders» (meson_options.txt)
+        glycin) echo 's|-D libglycin-gtk4=false \\$|-D libglycin-gtk4=false -D loaders=glycin-image-rs,glycin-svg \\|' ;;
     esac
 }
 
@@ -99,6 +124,7 @@ quitar_extras() {
         freetype2)   echo freetype-doc ;;
         libxml2)     echo xmlts ;;            # los tests de conformidad del W3C
         docbook-xsl) echo docbook-xsl-doc ;;
+        glycin)      echo xorg_prefix ;;      # el parche del bloque 1
     esac
 }
 
@@ -151,6 +177,30 @@ EOF
         xorg-server) echo 'Xorg -version 2>&1 | grep -E "X.Org X Server|Build" | sed "s/^/  /"' ;;
         dejavu-fonts) echo 'echo "  fuentes que ve fontconfig: $(fc-list | wc -l); Monospace es: $(fc-match Monospace)"' ;;
         xinit) echo 'ls -l /usr/bin/startx /usr/bin/xinit /etc/X11/app-defaults/xinitrc | sed "s/^/  /"' ;;
+        # --- GTK 3 (fase B) ---
+        bubblewrap) echo 'bwrap --version | sed "s/^/  /"' ;;
+        rust) cat << 'EOF'
+echo "== Comprobación (el bloque 11 ya ha puesto /opt/rustc/bin en el PATH)"
+rustc --version | sed 's/^/  /'
+cargo --version | sed 's/^/  /'
+EOF
+        ;;
+        cargo-c) echo 'ls /usr/bin/cargo-c* | sed "s/^/  /"' ;;
+        librsvg) echo 'rsvg-convert --version | sed "s/^/  /"' ;;
+        glycin) cat << 'EOF'
+echo "== Comprobación: glycin y sus decodificadores (cada uno se ejecuta dentro de una caja de bubblewrap)"
+echo "  glycin-2 $(pkg-config --modversion glycin-2)"
+find /usr/libexec/glycin-loaders -type f | sed 's/^/  /'
+EOF
+        ;;
+        # La segunda vez de gdk-pixbuf (gdk-pixbuf@2): ahora tiene que abrir las imágenes con glycin
+        gdk-pixbuf@2) cat << 'EOF'
+echo "== Comprobación: gdk-pixbuf enlazado con glycin"
+ldd /usr/lib/libgdk_pixbuf-2.0.so | grep glycin | sed 's/^/  /'
+ldd /usr/lib/libgdk_pixbuf-2.0.so | grep -q glycin || { echo "  gdk-pixbuf NO usa glycin"; exit 1; }
+EOF
+        ;;
+        gtk3) echo 'echo "  gtk+-3.0 $(pkg-config --modversion gtk+-3.0), para: $(pkg-config --variable=targets gtk+-3.0)"' ;;
         curl) cat << 'EOF'
 echo "== Comprobación: curl por HTTPS, verificando el certificado con el almacén nuevo"
 curl -sS -o /dev/null -w '  %{http_code} %{url_effective} (TLS verificado)\n' https://www.linuxfromscratch.org/
@@ -199,11 +249,12 @@ EOF
 [ -n "$SECO" ] || mountpoint -q $LFS/proc || { echo "El LFS no está montado: esto se llama desde scripts/lfs-aplicar.sh"; exit 1; }
 fila=
 for LIBRO in $CATALOGOS; do
-    fila=$(awk -F'\t' -v id="$ID" '$1 == id' "$LIBRO/indice.tsv")
+    fila=$(awk -F'\t' -v id="$BASE" '$1 == id' "$LIBRO/indice.tsv")
     [ -n "$fila" ] && break
 done
-[ -n "$fila" ] || { echo "«$ID» no está ni en scripts/blfs/libro/ (sácalo con extraer-blfs.py) ni en scripts/blfs/propios/"; exit 1; }
+[ -n "$fila" ] || { echo "«$BASE» no está ni en scripts/blfs/libro/ (sácalo con extraer-blfs.py) ni en scripts/blfs/propios/"; exit 1; }
 IFS=$'\t' read -r _ titulo url md5 _ _ _ <<< "$fila"
+[ "$ID" = "$BASE" ] || titulo="$titulo (otra vez: $ID)"
 if [ -z "$SECO" ] && [ -e "$LFS/sources/.hecho/blfs-$ID" ]; then echo "= $titulo (ya hecho)"; exit 0; fi
 if [ -n "$SECO" ]; then RUNDIR=/tmp/blfs-seco; else RUNDIR=$LFS/sources/.run; mkdir -p "$FUENTES" $LFS/sources/.hecho; fi
 mkdir -p "$RUNDIR"
@@ -221,9 +272,9 @@ descargar() {   # $1 URL, $2 MD5 ; deja el archivo en $FUENTES y comprueba el MD
 # Sin un archivo propio: no hay descarga («-») o es una carpeta de la web (las Xorg Libraries, Applications y
 # Fonts: el primer bloque lista los archivos y el segundo los baja con wget, ya dentro del LFS)
 case $url in -|*/) sin_archivo=1 ;; *) sin_archivo= ;; esac
-extras=$( { grep '^# extra: ' "$LIBRO/$ID.sh" | cut -d' ' -f3-; extra_descargas "$ID"; } \
+extras=$( { grep '^# extra: ' "$LIBRO/$BASE.sh" | cut -d' ' -f3-; extra_descargas "$BASE"; } \
           | while read -r u m; do
-                for q in $(quitar_extras "$ID"); do [[ $u == *"$q"* ]] && continue 2; done
+                for q in $(quitar_extras "$BASE"); do [[ $u == *"$q"* ]] && continue 2; done
                 echo "$u ${m:--}"
             done )
 if [ -z "$SECO" ]; then
@@ -231,7 +282,7 @@ if [ -z "$SECO" ]; then
     while read -r u m; do [ -n "$u" ] && { descargar "$u" "$m" || exit 1; }; done <<< "$extras"
 fi
 
-quitar=$(quitar_bloques "$ID")
+quitar=$(quitar_bloques "$BASE")
 run=$RUNDIR/blfs-$ID.sh
 {
     echo 'umask 022'
@@ -239,7 +290,7 @@ run=$RUNDIR/blfs-$ID.sh
     echo 'set +e; for f in /etc/profile.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f; set -e'
     echo 'cd /sources/blfs'
     if [ -n "$sin_archivo" ]; then
-        echo "DIR=$ID-trabajo"
+        echo "DIR=$BASE-trabajo"
         echo 'rm -rf "$DIR"; mkdir "$DIR"; cd "$DIR"'
     elif [[ $url == *.zip ]]; then
         # Los .zip no los abre tar, y unzip (libarchive) puede no estar aún: Python, que está desde el LFS
@@ -261,15 +312,15 @@ run=$RUNDIR/blfs-$ID.sh
             n=$4; fuera = index(quitar, " " n " ") > 0
             if (fuera) { print "# (bloque " n " omitido por blfs-paquete.sh)"; next }
         }
-        !fuera' "$LIBRO/$ID.sh"
+        !fuera' "$LIBRO/$BASE.sh"
     echo
-    despues_de "$ID"
+    despues_de "$ID"       # con el id entero: la segunda vez de un paquete puede comprobar otra cosa
     echo
     echo '# Que el enlazador dinámico conozca las librerías nuevas (meson no lo hace al instalar)'
     echo 'ldconfig'
     echo 'cd /sources/blfs && rm -rf "$DIR"'
 } > "$run"
-r=$(reemplazos "$ID")
+r=$(reemplazos "$BASE")
 [ -z "$r" ] || sed -i -e "$r" "$run"
 chmod 644 "$run"
 if grep -q '^# --- bloque .*REEMPLAZAR' "$run"; then

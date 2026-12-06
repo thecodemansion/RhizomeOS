@@ -4,7 +4,7 @@
 # md5: 535e3afec5f61d493f0b1b9e8bcf7539
 # obligatorias: -
 # recomendadas: -
-# opcionales: libxml2-2.15.3
+# opcionales: libxml2-2.15.3, LZO-2.10, Nettle-4.0
 
 # --- bloque 1 ---
 ./configure --prefix=/usr --disable-static &&

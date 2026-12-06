@@ -2,8 +2,8 @@
 # id: libxcb
 # descarga: https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz
 # md5: 96565523e9f9b701fcb35d31f1d4086e
-# obligatorias: libXau-1.0.12
-# recomendadas: libXdmcp-1.1.5
+# obligatorias: libXau-1.0.12, xcb-proto-1.17.0
+# recomendadas: libXdmcp-1.1.5, Mesa-26.1.7
 # opcionales: Doxygen-1.18.0, libxslt-1.1.45
 
 # --- bloque 1 ---

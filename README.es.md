@@ -94,7 +94,8 @@ Variante experimental desde cero (LFS):
 | Capítulo 11: primer arranque en Hyper-V — **Rhizome OS 0.1 «tessera»** arrancó en 16 segundos, con su nombre `rhizome-xxxxxxxx` y DHCP | ✅ |
 | Después del libro (BLFS): arranque de bash con `ll` y un prompt que dice dónde estás; certificados, curl y wget; OpenSSH, solo con clave y nunca como root; sudo; cortafuegos con nftables (fuera del libro) y el kernel recompilado para él | ✅ |
 | BLFS, fase A, X11: 54 paquetes hasta `startx` (LLVM 22 con clang, Mesa 26 dibujando con la CPU por llvmpipe, Xorg-Server 21.1), en 43 minutos; teclado español y la pantalla de Hyper-V como GPU principal | ✅ |
-| BLFS, fases B–D: GTK 3, Xfce, aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
+| BLFS, fase B, GTK 3: 22 paquetes (Rust 1.97, cairo, pango, librsvg, GTK 3.24), en 35 minutos. Las imágenes se abren con glycin: decodificadores escritos en Rust, cada uno en una caja de bubblewrap sin red; por eso el kernel lleva ya «user namespaces» | ✅ |
+| BLFS, fases C–D: Xfce, aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -152,6 +153,24 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
    `--anade mesa:llvm`: para Mesa, LLVM es opcional, pero sin él no hay llvmpipe, la forma rápida de dibujar con la CPU).
    Para probarlo: entra como root en la consola de Hyper-V y escribe `startx`.
 
+   La fase B (GTK 3): `scripts/blfs/02-perfil-d.sh` otra vez (ahora deja también las funciones de rutas que usa Rust),
+   `scripts/blfs/09-kernel-userns.sh` y los 22 primeros paquetes del plan de Xfce que da esto, con `gdk-pixbuf@2` detrás
+   de `glycin` (el libro pide reconstruir gdk-pixbuf cuando glycin ya está):
+   ```
+   L=libro/blfs/BLFS-BOOK-13.1-systemd-nochunks.html
+   H=libtasn1,p11-kit,make-ca,libunistring,libidn2,libpsl,curl,wget,openssh,libmnl,jansson,sudo,systemd,shadow,dbus,postlfs-config-profile
+   A=$(py scripts/dependencias-blfs.py $L --hecho $H --sin linux-pam --anade mesa:llvm xinit 2>/dev/null | cut -f1 | paste -sd,)
+   py scripts/dependencias-blfs.py $L --hecho $H,$A \
+      --sin linux-pam,gtk4,qt6,cups,pipewire,pulseaudio,gstreamer10,xdg-desktop-portal,xdg-desktop-portal-gtk,xdg-desktop-portal-gnome,xdg-desktop-portal-wlr,xdg-desktop-portal-lxqt,graphviz,xscreensaver,notification-daemon,lxqt-notificationd,libheif,libjxl \
+      --anade glycin:librsvg \
+      xfce4-session xfce4-terminal xfwm4 xfce4-settings xfce4-appfinder tumbler xfce4-notifyd xfce4-power-manager mousepad
+   ```
+   (`--sin`: GTK 4 y Qt 6, que Xfce no usa; impresoras, sonido, portales y XScreenSaver, que vendrán después;
+   Graphviz, que solo dibuja diagramas para documentación (por eso Vala va con `--disable-valadoc`); los otros dos
+   demonios de notificaciones, porque va el de Xfce; **libheif**, porque abre HEIC, que es H.265 y tiene patentes;
+   y libjxl, opcional por ahora. `--anade glycin:librsvg`: el orden del libro, con librsvg antes que glycin, que lo usa
+   para abrir SVG).
+
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
 En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.
 
@@ -201,7 +220,8 @@ scripts/                  la variante experimental LFS
   blfs-paquete.sh         descarga y compila un paquete de BLFS dentro del sistema
   blfs/                   después del libro, un script por cambio (01 arranque de bash, `ll` = `ls -l`;
                           02 /etc/profile.d; 03 el usuario que entra por SSH; 04 kernel para el cortafuegos;
-                          05 sudo; 06 el cortafuegos; 07 kernel para X11 y Mesa; 08 ajustes de Xorg)
+                          05 sudo; 06 el cortafuegos; 07 kernel para X11 y Mesa; 08 ajustes de Xorg;
+                          09 kernel con «user namespaces», para bubblewrap)
   blfs/libro/             los comandos sacados de BLFS, indice.tsv y su licencia
   blfs/propios/           recetas propias de lo que BLFS no trae (nftables, fuentes DejaVu), con el mismo formato
   libro/                  los comandos extraídos, indice.tsv y su licencia

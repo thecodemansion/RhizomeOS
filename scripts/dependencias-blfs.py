@@ -76,7 +76,7 @@ def deps(pid, clase):
 def tipo(pid):
     """paquete (una descarga) · varios (sin una descarga, pero con comandos: las Xorg Libraries y parecidas) · nota"""
     s = seccion(pid)
-    if re.search(r'Download \(HTTPS?\): <a class="ulink" href=\s*"', s):
+    if re.search(r'Download\s+\(HTTPS?\):\s+<a\s+class="ulink"\s+href=\s*"', s):
         return 'paquete'
     return 'varios' if re.search(r'<pre class="(userinput|root)">', s) else 'nota'
 

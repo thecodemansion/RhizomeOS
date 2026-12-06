@@ -3,7 +3,7 @@
 # descarga: https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz
 # md5: dbc6f815cd75160ccf12e470be1c8d6e
 # obligatorias: -
-# recomendadas: Cython-3.2.9
+# recomendadas: Cython-3.2.9, libyaml-0.2.5
 # opcionales: Pytest-9.1.1
 
 # --- bloque 1 ---

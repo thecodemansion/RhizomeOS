@@ -4,7 +4,7 @@
 # md5: 575106aff79b589abe4aff6c4bff4782
 # obligatorias: Xorg Libraries
 # recomendadas: -
-# opcionales: libxkbcommon-1.13.2, Xorg Applications
+# opcionales: libxkbcommon-1.13.2, Pytest-9.1.1, Xorg Applications
 
 # --- bloque 1 ---
 mkdir build &&

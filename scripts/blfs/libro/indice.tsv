@@ -3,102 +3,102 @@ p11-kit	p11-kit-0.26.5	https://github.com/p11-glue/p11-kit/releases/download/0.2
 make-ca	make-ca-1.16.1	https://github.com/lfs-book/make-ca/archive/v1.16.1/make-ca-1.16.1.tar.gz	bf9cea2d24fc5344d4951b49f275c595	p11-kit-0.26.5, libtasn1-4.21.0	-	8
 libunistring	libunistring-1.4.2	https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz	e033195d90d0803063f3fecc77148124	-	-	2
 libidn2	libidn2-2.3.8	https://ftpmirror.gnu.org/libidn/libidn2-2.3.8.tar.gz	a8e113e040d57a523684e141970eea7a	-	libunistring-1.4.2	2
-libpsl	libpsl-0.23.3	https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz	596df43f3c2a8f1d4a677b032ccbc820	-	libidn2-2.3.8	2
-curl	cURL-8.21.0	https://curl.se/download/curl-8.21.0.tar.xz	230131079987135cbe1eadb77a04af57	-	libpsl-0.23.3, make-ca-1.16.1	2
+libpsl	libpsl-0.23.3	https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz	596df43f3c2a8f1d4a677b032ccbc820	-	libidn2-2.3.8, libunistring-1.4.2	2
+curl	cURL-8.21.0	https://curl.se/download/curl-8.21.0.tar.xz	230131079987135cbe1eadb77a04af57	-	libpsl-0.23.3, nghttp2-1.70.0, make-ca-1.16.1	2
 wget	Wget-1.25.0	https://ftpmirror.gnu.org/wget/wget-1.25.0.tar.gz	c70ba58b36f944e8ba1d655ace552881	-	libpsl-0.23.3, make-ca-1.16.1	3
 openssh	OpenSSH-10.5p1	https://ftp.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.5p1.tar.gz	a95119f402dfa0166c9dd1237239085c	-	-	8
 libmnl	libmnl-1.0.5	https://netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2	0bbb70573119ec5d49435114583e7a49	-	-	2
 jansson	Jansson-2.15.1	https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2	d78dc70210ed2052fe1f97cf3fd3ed72	-	-	2
 sudo	Sudo-1.9.17p2	https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz	dcbf46f739ae06b076e1a11cbb271a10	-	-	5
 libpng	libpng-1.6.58	https://downloads.sourceforge.net/libpng/libpng-1.6.58.tar.xz	c6c372a9d7754c66e0b77a8d34987a3b	-	-	3
-freetype2	FreeType-2.14.3	https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz	5e78e6fdce5a61d3075e4c25e9852f84	-	harfBuzz-14.3.1	4
+freetype2	FreeType-2.14.3	https://downloads.sourceforge.net/freetype/freetype-2.14.3.tar.xz	5e78e6fdce5a61d3075e4c25e9852f84	-	harfBuzz-14.3.1, libpng-1.6.58	4
 docutils	docutils-0.23	https://files.pythonhosted.org/packages/source/d/docutils/docutils-0.23.tar.gz	39d10acfd1fc81b87f5de84418b88be9	-	-	3
 icu	icu-78.3	https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz	a7b736b570ef0e180c96a31715a00c78	-	-	5
 libxml2	libxml2-2.15.3	https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.3.tar.xz	b7b0123654f86ebf630a5cbedaafdece	-	icu-78.3	7
 DocBook	docbook-xml-4.5	https://archive.docbook.org/xml/4.5/docbook-xml-4.5.zip	03083e288e87a7e829e437358da7ef9e	libxml2-2.15.3	-	4
 docbook-xsl	docbook-xsl-nons-1.79.2	https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/docbook-xsl-nons-1.79.2.tar.bz2	2666d1488d6ced1551d15f31d7ed8c38	-	libxml2-2.15.3	6
-libxslt	libxslt-1.1.45	https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz	84bb3f6ba7f5ee98af5dcd72e828c73e	libxml2-2.15.3	docbook-xml-4.5	2
-glib2	GLib-2.88.3	https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz	b61c04cfbf55b0d24fbe64e4ac9e9d56	-	docutils-0.23, desktop-file-utils-0.28	9
-shared-mime-info	shared-mime-info-2.5.1	https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz	5f8baa7bac254ea9e65782f754a2880b	GLib-2.88.3	-	2
+libxslt	libxslt-1.1.45	https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz	84bb3f6ba7f5ee98af5dcd72e828c73e	libxml2-2.15.3	docbook-xml-4.5, docbook-xsl-nons-1.79.2	2
+glib2	GLib-2.88.3	https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz	b61c04cfbf55b0d24fbe64e4ac9e9d56	-	docutils-0.23, libxslt-1.1.45, shared-mime-info-2.5.1, desktop-file-utils-0.28	9
+shared-mime-info	shared-mime-info-2.5.1	https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.gz	5f8baa7bac254ea9e65782f754a2880b	GLib-2.88.3, libxml2-2.15.3	-	2
 desktop-file-utils	desktop-file-utils-0.28	https://www.freedesktop.org/software/desktop-file-utils/releases/desktop-file-utils-0.28.tar.xz	dec5d7265c802db1fde3980356931b7b	GLib-2.88.3	-	4
 libarchive	libarchive-3.8.9	https://github.com/libarchive/libarchive/releases/download/v3.8.9/libarchive-3.8.9.tar.xz	535e3afec5f61d493f0b1b9e8bcf7539	-	-	3
 libuv	libuv-1.52.1	https://dist.libuv.org/dist/v1.52.1/libuv-v1.52.1.tar.gz	db711bbe3822dd4fe51fad0cd78baa57	-	-	4
 nghttp2	nghttp2-1.70.0	https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz	3df2b4b51caa13b76032bfd2d11d4ab2	-	libxml2-2.15.3	2
-cmake	CMake-4.4.2	https://cmake.org/files/v4.4/cmake-4.4.2.tar.gz	6911f0379d901db23619413f092b99ef	-	cURL-8.21.0, libuv-1.52.1	2
+cmake	CMake-4.4.2	https://cmake.org/files/v4.4/cmake-4.4.2.tar.gz	6911f0379d901db23619413f092b99ef	-	cURL-8.21.0, libarchive-3.8.9, libuv-1.52.1, nghttp2-1.70.0	2
 graphite2	Graphite2-1.3.14	https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz	1bccb985a7da01092bfb53bb5041e836	CMake-4.4.2	-	7
-harfbuzz	harfBuzz-14.3.1	https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz	4baccda978c92e5f27702ed8b3ceefa7	-	FreeType-2.14.3, Graphite2-1.3.14, texlive-20260301-source, icu-78.3	2
+harfbuzz	harfBuzz-14.3.1	https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz	4baccda978c92e5f27702ed8b3ceefa7	-	FreeType-2.14.3, GLib-2.88.3, Graphite2-1.3.14, texlive-20260301-source, LibreOffice-26.2.5, icu-78.3	2
 fontconfig	Fontconfig-2.18.3	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.3/fontconfig-2.18.3.tar.xz	ce819e229ca6fb7d1be47a192d6681a3	FreeType-2.14.3	-	3
-xorg-env	Setting up the Xorg Build Environment	-	-	-	-	11
+xorg-env	Setting up the Xorg Build Environment	-	-	The Bash Shell Startup Files	-	11
 util-macros	util-macros-1.20.2	https://www.x.org/pub/individual/util/util-macros-1.20.2.tar.xz	5f683a1966834b0a6ae07b3680bcb863	Setting up the Xorg Build Environment	-	2
 xorgproto	xorgproto-2025.1	https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2025.1.tar.xz	15534fa6fb13a6a70afe7561c1424f3c	util-macros-1.20.2	-	2
 libXau	libXau-1.0.12	https://www.x.org/pub/individual/lib/libXau-1.0.12.tar.xz	4c9f81acf00b62e5de56a912691bd737	xorgproto-2025.1	-	2
 xcb-proto	xcb-proto-1.17.0	https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz	c415553d2ee1a8cea43c3234a079b53f	-	Setting up the Xorg Build Environment	3
 libXdmcp	libXdmcp-1.1.5	https://www.x.org/pub/individual/lib/libXdmcp-1.1.5.tar.xz	ce0af51de211e4c99a111e64ae1df290	xorgproto-2025.1	-	2
-libxcb	libxcb-1.17.0	https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz	96565523e9f9b701fcb35d31f1d4086e	libXau-1.0.12	libXdmcp-1.1.5	3
-xorg7-lib	Xorg Libraries	https://www.x.org/pub/individual/lib/	-	Fontconfig-2.18.3	dbus-1.16.2	8
+libxcb	libxcb-1.17.0	https://xorg.freedesktop.org/archive/individual/lib/libxcb-1.17.0.tar.xz	96565523e9f9b701fcb35d31f1d4086e	libXau-1.0.12, xcb-proto-1.17.0	libXdmcp-1.1.5, Mesa-26.1.7	3
+xorg7-lib	Xorg Libraries	https://www.x.org/pub/individual/lib/	-	Fontconfig-2.18.3, libxcb-1.17.0	dbus-1.16.2	8
 libxcvt	libxcvt-0.1.3	https://www.x.org/pub/individual/lib/libxcvt-0.1.3.tar.xz	7fb9c51d33a680f724f34da41768b1d0	Setting up the Xorg Build Environment	-	2
 pixman	Pixman-0.46.4	https://www.cairographics.org/releases/pixman-0.46.4.tar.gz	c08173c8e1d2cc79428d931c13ffda59	-	-	2
 libdrm	Libdrm-2.4.134	https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz	0e70607bb5c2f7ecbc411e6a2fab8b22	-	Xorg Libraries	2
 Mako	Mako-1.4.1	https://files.pythonhosted.org/packages/source/M/Mako/mako-1.4.1.tar.gz	9c09a897c23a34df7ba614ec2d7229e1	-	-	2
 cython	Cython-3.2.9	https://github.com/cython/cython/releases/download/3.2.9/cython-3.2.9.tar.gz	775ad752cdb021193f3ef323228388d5	-	-	2
 libyaml	libyaml-0.2.5	https://github.com/yaml/libyaml/releases/download/0.2.5/yaml-0.2.5.tar.gz	bb15429d8fb787e7d3f1c83ae129a999	-	-	2
-PyYAML	PyYAML-6.0.3	https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz	dbc6f815cd75160ccf12e470be1c8d6e	-	Cython-3.2.9	2
+PyYAML	PyYAML-6.0.3	https://files.pythonhosted.org/packages/source/P/PyYAML/pyyaml-6.0.3.tar.gz	dbc6f815cd75160ccf12e470be1c8d6e	-	Cython-3.2.9, libyaml-0.2.5	2
 llvm	LLVM-22.1.8	https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/llvm-project-22.1.8.src.tar.xz	69065494ebcb1150b2a329c1b3db7584	CMake-4.4.2	-	7
-mesa	Mesa-26.1.7	https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz	1a3ea044abc823e2db8c6041e5adcc4f	Xorg Libraries, Libdrm-2.4.134	-	6
+mesa	Mesa-26.1.7	https://mesa.freedesktop.org/archive/mesa-26.1.7.tar.xz	1a3ea044abc823e2db8c6041e5adcc4f	Xorg Libraries, Libdrm-2.4.134, Mako-1.4.1, PyYAML-6.0.3	-	6
 xbitmaps	xbitmaps-1.1.4	https://www.x.org/pub/individual/data/xbitmaps-1.1.4.tar.xz	793992635c45250028eaec226af416fc	util-macros-1.20.2	-	2
 xcb-util	xcb-util-0.4.1	https://xcb.freedesktop.org/dist/xcb-util-0.4.1.tar.xz	34d749eab0fd0ffd519ac64798d79847	libxcb-1.17.0	-	2
-xorg7-app	Xorg Applications	https://www.x.org/pub/individual/app/	-	libpng-1.6.58, xcb-util-0.4.1	-	7
+xorg7-app	Xorg Applications	https://www.x.org/pub/individual/app/	-	libpng-1.6.58, Mesa-26.1.7, xbitmaps-1.1.4, xcb-util-0.4.1	-	7
 xcursor-themes	xcursor-themes-1.0.7	https://www.x.org/pub/individual/data/xcursor-themes-1.0.7.tar.xz	070993be1f010b09447ea24bab2c9846	Xorg Applications	-	2
 xorg7-font	Xorg Fonts	https://www.x.org/pub/individual/font/	-	xcursor-themes-1.0.7	-	7
 xkeyboard-config	XKeyboardConfig-2.48	https://www.x.org/pub/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz	575106aff79b589abe4aff6c4bff4782	Xorg Libraries	-	3
 libepoxy	libepoxy-1.5.10	https://download.gnome.org/sources/libepoxy/1.5/libepoxy-1.5.10.tar.xz	10c635557904aed5239a4885a7c4efb7	Mesa-26.1.7	-	2
 libtirpc	libtirpc-1.3.7	https://downloads.sourceforge.net/libtirpc/libtirpc-1.3.7.tar.bz2	74f97df306b8d6149d3d9898a1d44c6e	-	-	2
-xorg-server	Xorg-Server-21.1.24	https://www.x.org/pub/individual/xserver/xorg-server-21.1.24.tar.xz	19c2d104a6c9ba85b4896ef75b2d1084	libxcvt-0.1.3	libepoxy-1.5.10, libtirpc-1.3.7, Systemd-261.2, Xorg Libinput Driver-1.5.0	3
+xorg-server	Xorg-Server-21.1.24	https://www.x.org/pub/individual/xserver/xorg-server-21.1.24.tar.xz	19c2d104a6c9ba85b4896ef75b2d1084	libxcvt-0.1.3, Pixman-0.46.4, Xorg Fonts, XKeyboardConfig-2.48	libepoxy-1.5.10, libtirpc-1.3.7, Systemd-261.2, Xorg Libinput Driver-1.5.0	3
 libevdev	libevdev 1.13.6	https://www.freedesktop.org/software/libevdev/libevdev-1.13.6.tar.xz	4202ff132e3efe95fe9ca2c4f8f119f7	-	-	2
 mtdev	mtdev-1.1.7	https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2	483ed7fdf7c1e7b7375c05a62848cce7	-	-	2
-libinput	libinput-1.31.3	https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz	022aa3838b0cf8b932c0e4a4dbeac150	libevdev 1.13.6	-	3
-xorg-libinput-driver	Xorg Libinput Driver-1.5.0	https://www.x.org/pub/individual/driver/xf86-input-libinput-1.5.0.tar.xz	f8d0fb6987d843e688d597c2b66ec824	libinput-1.31.3	-	2
+libinput	libinput-1.31.3	https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.31.3/libinput-1.31.3.tar.gz	022aa3838b0cf8b932c0e4a4dbeac150	libevdev 1.13.6, mtdev-1.1.7	-	3
+xorg-libinput-driver	Xorg Libinput Driver-1.5.0	https://www.x.org/pub/individual/driver/xf86-input-libinput-1.5.0.tar.xz	f8d0fb6987d843e688d597c2b66ec824	libinput-1.31.3, Xorg-Server-21.1.24	-	2
 twm	twm-1.0.13.1	https://www.x.org/pub/individual/app/twm-1.0.13.1.tar.xz	2a337b776c904eab5b874eddc0124d4f	Xorg-Server-21.1.24	-	2
 xclock	xclock-1.2.1	https://www.x.org/pub/individual/app/xclock-1.2.1.tar.xz	73ae5b4b4b839e13891f9c7d6970b150	Xorg Libraries	-	2
 luit	luit-20250912	https://invisible-mirror.net/archives/luit/luit-20250912.tgz	d03e636d2f919bb21e77aec16a53247d	Xorg Applications	-	2
 dejavu-fonts	TTF and OTF fonts	-	-	-	-	1
-xterm2	xterm-411	https://invisible-mirror.net/archives/xterm/xterm-411.tgz	08193f9b11db32c37aad00be4e386933	luit-20250912	-	3
-xinit	xinit-1.4.4	https://www.x.org/pub/individual/app/xinit-1.4.4.tar.xz	e7430a710261c9129b1280f26cb159a5	Xorg Libraries	twm-1.0.13.1, xterm-411	2
+xterm2	xterm-411	https://invisible-mirror.net/archives/xterm/xterm-411.tgz	08193f9b11db32c37aad00be4e386933	luit-20250912, DejaVu fonts	-	3
+xinit	xinit-1.4.4	https://www.x.org/pub/individual/app/xinit-1.4.4.tar.xz	e7430a710261c9129b1280f26cb159a5	Xorg Libraries	twm-1.0.13.1, xclock-1.2.1, xterm-411	2
 gsettings-desktop-schemas	gsettings-desktop-schemas-50.1	https://download.gnome.org/sources/gsettings-desktop-schemas/50/gsettings-desktop-schemas-50.1.tar.xz	b3851a1d2dd684f7ea1a1d032e2a7dfb	GLib-2.88.3	-	3
-at-spi2-core	at-spi2-core-2.60.6	https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz	1082626c9a82694b7900f8283b20dfac	dbus-1.16.2, Xorg Libraries	-	2
-gdk-pixbuf	gdk-pixbuf-2.44.7	https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz	2a12da2133476b7b36fbfcadd7133315	GLib-2.88.3	docutils-0.23	4
+at-spi2-core	at-spi2-core-2.60.6	https://download.gnome.org/sources/at-spi2-core/2.60/at-spi2-core-2.60.6.tar.xz	1082626c9a82694b7900f8283b20dfac	dbus-1.16.2, GLib-2.88.3, gsettings-desktop-schemas-50.1, Xorg Libraries	-	2
+gdk-pixbuf	gdk-pixbuf-2.44.7	https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.7.tar.xz	2a12da2133476b7b36fbfcadd7133315	GLib-2.88.3, shared-mime-info-2.5.1	docutils-0.23, glycin-2.1.5	4
 fribidi	FriBidi-1.0.16	https://github.com/fribidi/fribidi/releases/download/v1.0.16/fribidi-1.0.16.tar.xz	333ad150991097a627755b752b87f9ff	-	-	2
-cairo	Cairo-1.18.4	https://www.cairographics.org/releases/cairo-1.18.4.tar.xz	db575fb41bbda127e0147e401f36f8ac	libpng-1.6.58	Fontconfig-2.18.3, Xorg Libraries	2
-pango	Pango-1.58.2	https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz	7b5640fd9adfa24554a88b2b9a6cd3f3	Fontconfig-2.18.3, FreeType-2.14.3, GLib-2.88.3	Cairo-1.18.4, Xorg Libraries	4
+cairo	Cairo-1.18.4	https://www.cairographics.org/releases/cairo-1.18.4.tar.xz	db575fb41bbda127e0147e401f36f8ac	libpng-1.6.58, Pixman-0.46.4	Fontconfig-2.18.3, GLib-2.88.3, Xorg Libraries	2
+pango	Pango-1.58.2	https://download.gnome.org/sources/pango/1.58/pango-1.58.2.tar.xz	7b5640fd9adfa24554a88b2b9a6cd3f3	Fontconfig-2.18.3, FreeType-2.14.3, harfBuzz-14.3.1, FriBidi-1.0.16, GLib-2.88.3	Cairo-1.18.4, harfBuzz-14.3.1, Xorg Libraries	4
 hicolor-icon-theme	hicolor-icon-theme-0.18	https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz	ef14f3af03bcde9ed134aad626bdbaad	-	-	2
 iso-codes	ISO Codes-4.20.1	https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz	a8f16a62662ec13e55ca255a7c036ee3	-	-	2
 wayland	Wayland-1.26.0	https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.26.0/downloads/wayland-1.26.0.tar.xz	64c593ccf6820635765a952ec5f34fbb	libxml2-2.15.3	-	2
 wayland-protocols	Wayland-Protocols-1.49	https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.49/downloads/wayland-protocols-1.49.tar.xz	5685f769a227f2d4143d983ad07edaba	Wayland-1.26.0	-	2
-libxkbcommon	libxkbcommon-1.13.2	https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz	07f838f575d62c267cfc53eaf5ee739b	XKeyboardConfig-2.48	libxcb-1.17.0, Wayland-Protocols-1.49	3
-gtk3	GTK-3.24.52	https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz	4dfad1e56bf8ad25dfab58add17e7146	at-spi2-core-2.60.6, Pango-1.58.2	adwaita-icon-theme-50.0, ISO Codes-4.20.1, Wayland-1.26.0, GLib-2.88.3	6
+libxkbcommon	libxkbcommon-1.13.2	https://github.com/lfs-book/libxkbcommon/archive/v1.13.2/libxkbcommon-1.13.2.tar.gz	07f838f575d62c267cfc53eaf5ee739b	XKeyboardConfig-2.48	libxcb-1.17.0, Wayland-1.26.0, Wayland-Protocols-1.49	3
+gtk3	GTK-3.24.52	https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz	4dfad1e56bf8ad25dfab58add17e7146	at-spi2-core-2.60.6, gdk-pixbuf-2.44.7, libepoxy-1.5.10, Pango-1.58.2	adwaita-icon-theme-50.0, docbook-xsl-nons-1.79.2, hicolor-icon-theme-0.18, ISO Codes-4.20.1, libxkbcommon-1.13.2, libxslt-1.1.45, Wayland-1.26.0, Wayland-Protocols-1.49, GLib-2.88.3	6
 libssh2	libssh2-1.11.1	https://www.libssh2.org/download/libssh2-1.11.1.tar.gz	38857d10b5c5deb198d6989dacace2e6	-	-	3
-rust	Rustc-1.97.1	https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz	c6fc3febcd3b1235cf4f00c3e05559b3	CMake-4.4.2	libssh2-1.11.1	11
+rust	Rustc-1.97.1	https://static.rust-lang.org/dist/rustc-1.97.1-src.tar.xz	c6fc3febcd3b1235cf4f00c3e05559b3	CMake-4.4.2, cURL-8.21.0	libssh2-1.11.1, LLVM-22.1.8, The Bash Shell Startup Files	11
 cargo-c	cargo-c-0.10.24	https://github.com/lu-zero/cargo-c/archive/v0.10.24/cargo-c-0.10.24.tar.gz	b6247bf8f5eac962f001ee8a37f1c25f	Rustc-1.97.1	libssh2-1.11.1	4
 vala	Vala-0.56.19	https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz	a2dc825de503fad703584cfb0ed50302	GLib-2.88.3	Graphviz-15.1.1	2
-librsvg	librsvg-2.62.3	https://download.gnome.org/sources/librsvg/2.62/librsvg-2.62.3.tar.xz	bf6d56ffe4cfa5426cf1a67bcabdf5ce	Cairo-1.18.4, Pango-1.58.2	gdk-pixbuf-2.44.7	4
-adwaita-icon-theme	adwaita-icon-theme-50.0	https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz	a03d8d68377a88fcf06e090ba6a6ec2f	GTK-3.24.52	-	2
+librsvg	librsvg-2.62.3	https://download.gnome.org/sources/librsvg/2.62/librsvg-2.62.3.tar.xz	bf6d56ffe4cfa5426cf1a67bcabdf5ce	Cairo-1.18.4, cargo-c-0.10.24, Pango-1.58.2	gdk-pixbuf-2.44.7, GLib-2.88.3, Vala-0.56.19	4
+adwaita-icon-theme	adwaita-icon-theme-50.0	https://download.gnome.org/sources/adwaita-icon-theme/50/adwaita-icon-theme-50.0.tar.xz	a03d8d68377a88fcf06e090ba6a6ec2f	GTK-3.24.52, GTK-4.22.4, librsvg-2.62.3	-	2
 startup-notification	startup-notification-0.12	https://www.freedesktop.org/software/startup-notification/releases/startup-notification-0.12.tar.gz	2cd77326d4dcaed9a5a23a1232fb38e9	Xorg Libraries, xcb-util-0.4.1	-	2
 libwnck	libwnck-43.3	https://download.gnome.org/sources/libwnck/43/libwnck-43.3.tar.xz	61938ba1c41f38c9c12033aca5706598	GTK-3.24.52	GLib-2.88.3, startup-notification-0.12	2
 libxfce4util	libxfce4util-4.20.1	https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-4.20.1.tar.bz2	8e30b7735333f74d80c379e15d9da145	GLib-2.88.3	Vala-0.56.19	2
 xfconf	Xfconf-4.20.0	https://archive.xfce.org/src/xfce/xfconf/4.20/xfconf-4.20.0.tar.bz2	ca596ff0a9be7fa655bb09cb05458644	libxfce4util-4.20.1	-	2
-libxfce4ui	libxfce4ui-4.20.2	https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2	ce54074a9ed7964b4a3274e8ac74d949	GTK-3.24.52	startup-notification-0.12	2
-xfwm4	Xfwm4-4.20.0	https://archive.xfce.org/src/xfce/xfwm4/4.20/xfwm4-4.20.0.tar.bz2	e74cfb30b6e9ebf9cbaac0827dd534e3	libwnck-43.3	startup-notification-0.12	2
-exo	Exo-4.20.0	https://archive.xfce.org/src/xfce/exo/4.20/exo-4.20.0.tar.bz2	f059ec3d8686d4b322c42d19ebec0366	GTK-3.24.52	-	2
-garcon	Garcon-4.20.0	https://archive.xfce.org/src/xfce/garcon/4.20/garcon-4.20.0.tar.bz2	fe17e9cb15a62013e0086183a446e89e	libxfce4ui-4.20.2	-	2
+libxfce4ui	libxfce4ui-4.20.2	https://archive.xfce.org/src/xfce/libxfce4ui/4.20/libxfce4ui-4.20.2.tar.bz2	ce54074a9ed7964b4a3274e8ac74d949	GTK-3.24.52, Xfconf-4.20.0	startup-notification-0.12	2
+xfwm4	Xfwm4-4.20.0	https://archive.xfce.org/src/xfce/xfwm4/4.20/xfwm4-4.20.0.tar.bz2	e74cfb30b6e9ebf9cbaac0827dd534e3	libwnck-43.3, libxfce4ui-4.20.2	startup-notification-0.12	2
+exo	Exo-4.20.0	https://archive.xfce.org/src/xfce/exo/4.20/exo-4.20.0.tar.bz2	f059ec3d8686d4b322c42d19ebec0366	GTK-3.24.52, libxfce4ui-4.20.2, libxfce4util-4.20.1	-	2
+garcon	Garcon-4.20.0	https://archive.xfce.org/src/xfce/garcon/4.20/garcon-4.20.0.tar.bz2	fe17e9cb15a62013e0086183a446e89e	libxfce4ui-4.20.2, GTK-3.24.52	-	2
 hwdata	hwdata-0.410	https://github.com/vcrhonek/hwdata/archive/v0.410/hwdata-0.410.tar.gz	07f1de937ff5b830280f6157221164eb	-	-	2
 libdisplay-info	libdisplay-info-0.4.0	https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz	af9f07493bd5ff560a98b95ea4c5c129	hwdata-0.410	-	2
 xfce4-dev-tools	xfce4-dev-tools-4.20.0	http://archive.xfce.org/src/xfce/xfce4-dev-tools/4.20/xfce4-dev-tools-4.20.0.tar.bz2	bea58046e67b4274c022fcff893fa350	GLib-2.88.3	-	2
-libxfce4windowing	libxfce4windowing-4.20.7	https://archive.xfce.org/src/xfce/libxfce4windowing/4.20/libxfce4windowing-4.20.7.tar.bz2	7f409dec4961e9340a29b273029453d2	GTK-3.24.52, xfce4-dev-tools-4.20.0	-	2
-xfce4-panel	xfce4-panel-4.20.8	https://archive.xfce.org/src/xfce/xfce4-panel/4.20/xfce4-panel-4.20.8.tar.bz2	c4c7919a07c2c48cffea7a608ea86803	Cairo-1.18.4, libxfce4windowing-4.20.7	-	2
-libnotify	libnotify-0.8.8	https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz	35bef24dc1e9a336394556d09345e078	gdk-pixbuf-2.44.7, xfce4-notifyd-0.9.7	GTK-4.22.4	3
+libxfce4windowing	libxfce4windowing-4.20.7	https://archive.xfce.org/src/xfce/libxfce4windowing/4.20/libxfce4windowing-4.20.7.tar.bz2	7f409dec4961e9340a29b273029453d2	GTK-3.24.52, libdisplay-info-0.4.0, libwnck-43.3, xfce4-dev-tools-4.20.0	-	2
+xfce4-panel	xfce4-panel-4.20.8	https://archive.xfce.org/src/xfce/xfce4-panel/4.20/xfce4-panel-4.20.8.tar.bz2	c4c7919a07c2c48cffea7a608ea86803	Cairo-1.18.4, Exo-4.20.0, Garcon-4.20.0, libwnck-43.3, libxfce4windowing-4.20.7	-	2
+libnotify	libnotify-0.8.8	https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.8.tar.xz	35bef24dc1e9a336394556d09345e078	gdk-pixbuf-2.44.7, notification-daemon-3.20.0, xfce4-notifyd-0.9.7, lxqt-notificationd-2.4.0	GTK-4.22.4	3
 libgudev	libgudev-238	https://download.gnome.org/sources/libgudev/238/libgudev-238.tar.xz	46da30a1c69101c3a13fa660d9ab7b73	GLib-2.88.3	-	2
-thunar	thunar-4.20.9	https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.9.tar.bz2	7d6daadb0c241ebfaed2684950a67f74	Exo-4.20.0, hicolor-icon-theme-0.18	libgudev-238	2
-xfdesktop	Xfdesktop-4.20.2	https://archive.xfce.org/src/xfce/xfdesktop/4.20/xfdesktop-4.20.2.tar.bz2	8789870145b82f5ba4f35c8a6522db2e	Exo-4.20.0, libwnck-43.3	libnotify-0.8.8, thunar-4.20.9	2
+thunar	thunar-4.20.9	https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.9.tar.bz2	7d6daadb0c241ebfaed2684950a67f74	Exo-4.20.0, hicolor-icon-theme-0.18	libgudev-238, libnotify-0.8.8	2
+xfdesktop	Xfdesktop-4.20.2	https://archive.xfce.org/src/xfce/xfdesktop/4.20/xfdesktop-4.20.2.tar.bz2	8789870145b82f5ba4f35c8a6522db2e	Exo-4.20.0, libxfce4windowing-4.20.7, libwnck-43.3	libnotify-0.8.8, startup-notification-0.12, thunar-4.20.9	2
 perl-class-inspector	Class::Inspector-1.36	https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/Class-Inspector-1.36.tar.gz	084c3aeec023639d21ecbaf7d4460b21	-	-	2
 perl-file-sharedir-install	File::ShareDir::Install-0.14	https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz	bac4d924f3d863b00648ab56ec0dcbdc	-	-	2
 perl-file-sharedir	File::ShareDir-1.118	https://cpan.metacpan.org/authors/id/R/RE/REHSACK/File-ShareDir-1.118.tar.gz	0084f730f4e3d4d89703d92b3ea82f54	Class::Inspector-1.36, File::ShareDir::Install-0.14	-	2
@@ -106,36 +106,40 @@ perl-xml-parser	XML::Parser-2.59	https://www.cpan.org/authors/id/T/TO/TODDR/XML-
 perl-xml-simple	XML::Simple-2.25	https://www.cpan.org/authors/id/G/GR/GRANTM/XML-Simple-2.25.tar.gz	bb841dce889a26c89a1c2739970e9fbc	-	XML::Parser-2.59	2
 icon-naming-utils	icon-naming-utils-0.8.90	https://tango.freedesktop.org/releases/icon-naming-utils-0.8.90.tar.bz2	dd8108b56130b9eedc4042df634efa66	XML::Simple-2.25	-	2
 intltool	Intltool-0.51.0	http://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz	12e517cac2b57a0121cda351570f1e63	XML::Parser-2.59	-	3
-gnome-icon-theme	gnome-icon-theme-3.12.0	https://download.gnome.org/sources/gnome-icon-theme/3.12/gnome-icon-theme-3.12.0.tar.xz	f14bed7f804e843189ffa7021141addd	GTK-3.24.52, icon-naming-utils-0.8.90, Intltool-0.51.0	-	2
+gnome-icon-theme	gnome-icon-theme-3.12.0	https://download.gnome.org/sources/gnome-icon-theme/3.12/gnome-icon-theme-3.12.0.tar.xz	f14bed7f804e843189ffa7021141addd	GTK-3.24.52, hicolor-icon-theme-0.18, icon-naming-utils-0.8.90, Intltool-0.51.0	-	2
 lxde-icon-theme	lxde-icon-theme-0.5.1	https://downloads.sourceforge.net/lxde/lxde-icon-theme-0.5.1.tar.xz	7467133275edbbcc79349379235d4411	-	-	3
 libogg	libogg-1.3.6	https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.xz	529275432dff072f63d4ed0f1f961384	-	-	2
 libvorbis	libvorbis-1.3.7	https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz	50902641d358135f06a8392e61c9ac77	libogg-1.3.6	-	2
 alsa-lib	alsa-lib-1.2.16.1	https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2	c14c9f94f78f76924c13668954997a33	-	Systemd-261.2	4
 sound-theme-freedesktop	sound-theme-freedesktop-0.8	https://people.freedesktop.org/~mccann/dist/sound-theme-freedesktop-0.8.tar.bz2	d7387912cfd275282d1ec94483cb2f62	Intltool-0.51.0	-	2
-libcanberra	libcanberra-0.30	https://0pointer.de/lennart/projects/libcanberra/libcanberra-0.30.tar.xz	34cb7e4430afaf6f447c4ebdb9b42072	libvorbis-1.3.7	alsa-lib-1.2.16.1, sound-theme-freedesktop-0.8	3
-libxklavier	libxklavier-5.4	https://people.freedesktop.org/~svu/libxklavier-5.4.tar.bz2	13af74dcb6011ecedf1e3ed122bd31fa	GLib-2.88.3, ISO Codes-4.20.1, Xorg Libraries	-	2
-xfce4-settings	xfce4-settings-4.20.5	https://archive.xfce.org/src/xfce/xfce4-settings/4.20/xfce4-settings-4.20.5.tar.bz2	681c73af0e2db6f0e13ff61db265556c	Exo-4.20.0, Garcon-4.20.0, gnome-icon-theme-3.12.0, lxde-icon-theme-0.5.1	libcanberra-0.30, libxklavier-5.4	2
+libcanberra	libcanberra-0.30	https://0pointer.de/lennart/projects/libcanberra/libcanberra-0.30.tar.xz	34cb7e4430afaf6f447c4ebdb9b42072	libvorbis-1.3.7	alsa-lib-1.2.16.1, gstreamer-1.28.6, GTK-3.24.52, sound-theme-freedesktop-0.8	3
+libxklavier	libxklavier-5.4	https://people.freedesktop.org/~svu/libxklavier-5.4.tar.bz2	13af74dcb6011ecedf1e3ed122bd31fa	GLib-2.88.3, ISO Codes-4.20.1, libxml2-2.15.3, Xorg Libraries	-	2
+xfce4-settings	xfce4-settings-4.20.5	https://archive.xfce.org/src/xfce/xfce4-settings/4.20/xfce4-settings-4.20.5.tar.bz2	681c73af0e2db6f0e13ff61db265556c	Exo-4.20.0, Garcon-4.20.0, gnome-icon-theme-3.12.0, lxde-icon-theme-0.5.1	libcanberra-0.30, libnotify-0.8.8, libxklavier-5.4	2
 duktape	duktape-2.7.0	https://duktape.org/duktape-2.7.0.tar.xz	b3200b02ab80125b694bae887d7c1ca6	-	-	2
-polkit	Polkit-127	https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz	2cc95f1b02fc1de6c9e52db986642ec4	duktape-2.7.0, Systemd-261.2	libxslt-1.1.45, Linux-PAM-1.7.2	4
+polkit	Polkit-127	https://github.com/polkit-org/polkit/archive/127/polkit-127.tar.gz	2cc95f1b02fc1de6c9e52db986642ec4	duktape-2.7.0, GLib-2.88.3, Systemd-261.2	libxslt-1.1.45, Linux-PAM-1.7.2	4
 accountsservice	AccountsService-26.27.3	https://gitlab.freedesktop.org/accountsservice/accountsservice/-/archive/26.27.3/accountsservice-26.27.3.tar.bz2	61f56055b9d4564ad29bab799222e386	Polkit-127	GLib-2.88.3, Systemd-261.2, Vala-0.56.19	5
-polkit-gnome	polkit-gnome-0.105	https://download.gnome.org/sources/polkit-gnome/0.105/polkit-gnome-0.105.tar.xz	50ecad37c8342fb4a52f590db7530621	AccountsService-26.27.3, GTK-3.24.52, Polkit-127	-	4
-xfce4-session	xfce4-session-4.20.4	https://archive.xfce.org/src/xfce/xfce4-session/4.20/xfce4-session-4.20.4.tar.bz2	048a3f838449dd75d358779b528b0a63	libwnck-43.3, libxfce4ui-4.20.2, Xfdesktop-4.20.2	desktop-file-utils-0.28, XScreenSaver-6.15, polkit-gnome-0.105	5
+polkit-gnome	polkit-gnome-0.105	https://download.gnome.org/sources/polkit-gnome/0.105/polkit-gnome-0.105.tar.xz	50ecad37c8342fb4a52f590db7530621	AccountsService-26.27.3, GTK-3.24.52, Intltool-0.51.0, Polkit-127	-	4
+xfce4-session	xfce4-session-4.20.4	https://archive.xfce.org/src/xfce/xfce4-session/4.20/xfce4-session-4.20.4.tar.bz2	048a3f838449dd75d358779b528b0a63	libwnck-43.3, libxfce4windowing-4.20.7, libxfce4ui-4.20.2, Xfdesktop-4.20.2	desktop-file-utils-0.28, XScreenSaver-6.15, shared-mime-info-2.5.1, polkit-gnome-0.105	5
 xfce4-appfinder	xfce4-appfinder-4.20.0	https://archive.xfce.org/src/xfce/xfce4-appfinder/4.20/xfce4-appfinder-4.20.0.tar.bz2	e60f6c2521a985c6cfe09057d4fb2d69	Garcon-4.20.0	-	2
 tumbler	tumbler-4.20.2	https://archive.xfce.org/src/xfce/tumbler/4.20/tumbler-4.20.2.tar.bz2	544cd05cf6ec8d16c8c812529d09b34b	GLib-2.88.3	-	2
-xfce4-notifyd	xfce4-notifyd-0.9.7	https://archive.xfce.org/src/apps/xfce4-notifyd/0.9/xfce4-notifyd-0.9.7.tar.bz2	d5bfe1fd8e8da9d64367a1f520d88633	libnotify-0.8.8, xfce4-panel-4.20.8	-	3
+xfce4-notifyd	xfce4-notifyd-0.9.7	https://archive.xfce.org/src/apps/xfce4-notifyd/0.9/xfce4-notifyd-0.9.7.tar.bz2	d5bfe1fd8e8da9d64367a1f520d88633	libnotify-0.8.8, libxfce4ui-4.20.2, libcanberra-0.30, xfce4-dev-tools-4.20.0, xfce4-panel-4.20.8	-	3
 libusb	libusb-1.0.30	https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2	b0b0bacc2c6919515db8e863f0517db8	-	-	4
-upower	UPower-1.91.3	https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2	bf09da2eb695224e249e38077460414c	libgudev-238	Polkit-127	2
-xfce4-power-manager	xfce4-power-manager-4.20.1	https://archive.xfce.org/src/xfce/xfce4-power-manager/4.20/xfce4-power-manager-4.20.1.tar.bz2	021ff5a9f6111e3bedfad87dddf91420	libnotify-0.8.8, xfce4-panel-4.20.8	Polkit-127	2
+upower	UPower-1.91.3	https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.3/upower-v1.91.3.tar.bz2	bf09da2eb695224e249e38077460414c	libgudev-238, libusb-1.0.30	Polkit-127	2
+xfce4-power-manager	xfce4-power-manager-4.20.1	https://archive.xfce.org/src/xfce/xfce4-power-manager/4.20/xfce4-power-manager-4.20.1.tar.bz2	021ff5a9f6111e3bedfad87dddf91420	libnotify-0.8.8, UPower-1.91.3, xfce4-panel-4.20.8	Polkit-127	2
 fast_float	fast_float-8.2.10	https://github.com/fastfloat/fast_float/archive/v8.2.10/fast_float-8.2.10.tar.gz	ddcf64ffe15f1e1ed964a355db7a04f3	CMake-4.4.2	-	2
 fmt	fmt-12.2.0	https://github.com/fmtlib/fmt/archive/12.2.0/fmt-12.2.0.tar.gz	7be257d8bfad55bc9eabb1288ad895be	CMake-4.4.2	-	3
 nettle	Nettle-4.0	https://ftpmirror.gnu.org/nettle/nettle-4.0.tar.gz	144401453f9f35e53938bcacfc59800e	-	-	2
-gnutls	GnuTLS-3.8.13	https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz	a97671c1839340c6b43c23ccb3237180	Nettle-4.0	make-ca-1.16.1, p11-kit-0.26.5	2
+gnutls	GnuTLS-3.8.13	https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz	a97671c1839340c6b43c23ccb3237180	Nettle-4.0	make-ca-1.16.1, libunistring-1.4.2, libtasn1-4.21.0, p11-kit-0.26.5	2
 simdutf	simdutf-9.0.0	https://github.com/simdutf/simdutf/archive/v9.0.0/simdutf-9.0.0.tar.gz	a20af35e2a7c9737d97b7beae96e7146	CMake-4.4.2	-	2
-vte	VTE-0.84.1	https://gitlab.gnome.org/GNOME/vte/-/archive/0.84.1/vte-0.84.1.tar.gz	9733f0218f72051999e42725fe5fbaa8	libxml2-2.15.3	fast_float-8.2.10, GTK-3.24.52, simdutf-9.0.0	3
-xfce4-terminal	xfce4-terminal-1.2.0	https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-1.2.0.tar.xz	1662d52f7ffdcfde7c4ef76fd2358947	libxfce4ui-4.20.2	-	3
+vte	VTE-0.84.1	https://gitlab.gnome.org/GNOME/vte/-/archive/0.84.1/vte-0.84.1.tar.gz	9733f0218f72051999e42725fe5fbaa8	libxml2-2.15.3	fast_float-8.2.10, fmt-12.2.0, icu-78.3, GnuTLS-3.8.13, GLib-2.88.3, GTK-3.24.52, GTK-4.22.4, simdutf-9.0.0, Vala-0.56.19	3
+xfce4-terminal	xfce4-terminal-1.2.0	https://archive.xfce.org/src/apps/xfce4-terminal/1.2/xfce4-terminal-1.2.0.tar.xz	1662d52f7ffdcfde7c4ef76fd2358947	libxfce4ui-4.20.2, VTE-0.84.1	-	3
 gtksourceview4	gtksourceview4-4.8.4	https://download.gnome.org/sources/gtksourceview/4.8/gtksourceview-4.8.4.tar.xz	2bf056caaae27654ec3a5930dd5597d3	GTK-3.24.52	GLib-2.88.3, libxml2-2.15.3	2
 which	Which-2.25 and Alternatives	https://ftpmirror.gnu.org/which/which-2.25.tar.gz	60140cb2637634e4f4e68c2e98c6a07b	-	-	3
 aspell	Aspell-0.60.8.2	https://ftpmirror.gnu.org/aspell/aspell-0.60.8.2.tar.gz	bc3f30321db5d44f112ab66084421225	Which-2.25 and Alternatives	-	6
-enchant	enchant-2.8.19	https://github.com/rrthomas/enchant/releases/download/v2.8.19/enchant-2.8.19.tar.gz	b06fe4ea79687202ec58ce58bd4f5867	Aspell-0.60.8.2	-	3
-gspell	gspell-1.14.4	https://download.gnome.org/sources/gspell/1.14/gspell-1.14.4.tar.xz	f2baf4a418c57e0dc044d50ffc0dcf62	enchant-2.8.19	-	2
-mousepad	mousepad-0.7.0	https://archive.xfce.org/src/apps/mousepad/0.7/mousepad-0.7.0.tar.xz	96c09736fd02da599ffedf215313328f	gtksourceview4-4.8.4	gspell-1.14.4	2
+enchant	enchant-2.8.19	https://github.com/rrthomas/enchant/releases/download/v2.8.19/enchant-2.8.19.tar.gz	b06fe4ea79687202ec58ce58bd4f5867	Aspell-0.60.8.2, GLib-2.88.3, Vala-0.56.19	-	3
+gspell	gspell-1.14.4	https://download.gnome.org/sources/gspell/1.14/gspell-1.14.4.tar.xz	f2baf4a418c57e0dc044d50ffc0dcf62	enchant-2.8.19, icu-78.3, GTK-3.24.52	-	2
+mousepad	mousepad-0.7.0	https://archive.xfce.org/src/apps/mousepad/0.7/mousepad-0.7.0.tar.xz	96c09736fd02da599ffedf215313328f	gtksourceview4-4.8.4, libxfce4ui-4.20.2	gspell-1.14.4	2
+bubblewrap	Bubblewrap-0.11.2	https://github.com/containers/bubblewrap/releases/download/v0.11.2/bubblewrap-0.11.2.tar.xz	6376255e2e505100e01b20c2dafa7faf	-	-	3
+lcms2	Little CMS-2.19.1	https://github.com/mm2/Little-CMS/releases/download/lcms2.19.1/lcms2-2.19.1.tar.gz	541978f73749499e9e0277bfe5a3c868	-	-	2
+libseccomp	libseccomp-2.6.1	https://github.com/seccomp/libseccomp/releases/download/v2.6.1/libseccomp-2.6.1.tar.gz	33a3a5d4c526a739515ff4dc53cdc192	-	-	2
+glycin	glycin-2.1.5	https://download.gnome.org/sources/glycin/2.1/glycin-2.1.5.tar.xz	d9224a846ad1ed964d07e1ebb48d4458	Bubblewrap-0.11.2, Fontconfig-2.18.3, GLib-2.88.3, Little CMS-2.19.1, libseccomp-2.6.1, Rustc-1.97.1	libheif-1.23.1, libjxl-0.12.0, librsvg-2.62.3, Vala-0.56.19	5

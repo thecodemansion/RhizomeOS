@@ -4,7 +4,7 @@
 # md5: 308306e889850bff08fae74ae7897a21
 # obligatorias: -
 # recomendadas: libtasn1-4.21.0, make-ca-1.16.1
-# opcionales: GTK-Doc-1.36.1, NSS-3.126
+# opcionales: GTK-Doc-1.36.1, libxslt-1.1.45, NSS-3.126
 
 # --- bloque 1 ---
 sed '20,$ d' -i trust/trust-extract-compat &&

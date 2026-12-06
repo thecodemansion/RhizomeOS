@@ -2,9 +2,9 @@
 # id: xterm2
 # descarga: https://invisible-mirror.net/archives/xterm/xterm-411.tgz
 # md5: 08193f9b11db32c37aad00be4e386933
-# obligatorias: luit-20250912
+# obligatorias: luit-20250912, DejaVu fonts
 # recomendadas: -
-# opcionales: Emacs-31.1
+# opcionales: Emacs-31.1, Valgrind-3.27.1
 
 # --- bloque 1 ---
 sed -i '/v0/{n;s/new:/new:kb=^?:/}' termcap &&

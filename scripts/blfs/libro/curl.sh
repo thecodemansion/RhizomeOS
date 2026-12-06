@@ -3,8 +3,8 @@
 # descarga: https://curl.se/download/curl-8.21.0.tar.xz
 # md5: 230131079987135cbe1eadb77a04af57
 # obligatorias: -
-# recomendadas: libpsl-0.23.3, make-ca-1.16.1
-# opcionales: brotli-1.2.0, OpenLDAP-2.7.0, Apache-2.4.68, OpenSSH-10.5p1
+# recomendadas: libpsl-0.23.3, nghttp2-1.70.0, make-ca-1.16.1
+# opcionales: brotli-1.2.0, c-ares-1.34.8, GnuTLS-3.8.13, libidn2-2.3.8, libssh2-1.11.1, MIT Kerberos V5-1.22.2, OpenLDAP-2.7.0, Samba-4.24.6, Apache-2.4.68, stunnel-5.80, OpenSSH-10.5p1, Valgrind-3.27.1
 
 # --- bloque 1 ---
 ./configure --prefix=/usr    \

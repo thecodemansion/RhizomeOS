@@ -3,8 +3,8 @@
 # descarga: https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz
 # md5: b61c04cfbf55b0d24fbe64e4ac9e9d56
 # obligatorias: -
-# recomendadas: docutils-0.23, desktop-file-utils-0.28
-# opcionales: Cairo-1.18.4, dbus-1.16.2, GDB-17.2, GTK-Doc-1.36.1, Gi-DocGen-2026.1, Mako-1.4.1
+# recomendadas: docutils-0.23, libxslt-1.1.45, shared-mime-info-2.5.1, desktop-file-utils-0.28
+# opcionales: Cairo-1.18.4, dbus-1.16.2, Fuse-3.18.2, GDB-17.2, Gjs-1.88.1, GTK-Doc-1.36.1, docbook-xml-4.5, docbook-xsl-nons-1.79.2, Gi-DocGen-2026.1, glib-networking-2.80.1, Mako-1.4.1, Markdown-3.10.2
 # extra: https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz fa0f2ae76868bf35ff725f940d75ec16
 # extra: https://www.linuxfromscratch.org/patches/blfs/13.1/glib-skip_warnings-1.patch -
 

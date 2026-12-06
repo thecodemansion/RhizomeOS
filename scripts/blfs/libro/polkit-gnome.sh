@@ -2,7 +2,7 @@
 # id: polkit-gnome
 # descarga: https://download.gnome.org/sources/polkit-gnome/0.105/polkit-gnome-0.105.tar.xz
 # md5: 50ecad37c8342fb4a52f590db7530621
-# obligatorias: AccountsService-26.27.3, GTK-3.24.52, Polkit-127
+# obligatorias: AccountsService-26.27.3, GTK-3.24.52, Intltool-0.51.0, Polkit-127
 # recomendadas: -
 # opcionales: -
 # extra: https://www.linuxfromscratch.org/patches/blfs/13.1/polkit-gnome-0.105-consolidated_fixes-1.patch -

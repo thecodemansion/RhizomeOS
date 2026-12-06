@@ -2,9 +2,9 @@
 # id: xorg7-lib
 # descarga: https://www.x.org/pub/individual/lib/
 # md5: -
-# obligatorias: Fontconfig-2.18.3
+# obligatorias: Fontconfig-2.18.3, libxcb-1.17.0
 # recomendadas: dbus-1.16.2
-# opcionales: Asciidoc-10.2.1, fop-2.11, Links-2.30
+# opcionales: Asciidoc-10.2.1, xmlto-0.0.29, fop-2.11, Links-2.30, Lynx-2.9.3
 
 # --- bloque 1 ---
 cat > lib-7.md5 << "EOF"

@@ -4,7 +4,7 @@
 # md5: 2666d1488d6ced1551d15f31d7ed8c38
 # obligatorias: -
 # recomendadas: libxml2-2.15.3
-# opcionales: apache-ant-1.10.17, Ruby-4.0.6, Zip-3.0, apache-ant-1.10.17
+# opcionales: apache-ant-1.10.17, libxslt-1.1.45, Ruby-4.0.6, Zip-3.0, apache-ant-1.10.17
 # extra: https://www.linuxfromscratch.org/patches/blfs/13.1/docbook-xsl-nons-1.79.2-stack_fix-1.patch -
 # extra: https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/docbook-xsl-doc-1.79.2.tar.bz2 62375ca864fc198cb2b17d98209d0b8c
 

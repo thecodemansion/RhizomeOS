@@ -4,7 +4,7 @@
 # md5: 61f56055b9d4564ad29bab799222e386
 # obligatorias: Polkit-127
 # recomendadas: GLib-2.88.3, Systemd-261.2, Vala-0.56.19
-# opcionales: GTK-Doc-1.36.1, dbusmock-0.38.1
+# opcionales: GTK-Doc-1.36.1, xmlto-0.0.29, dbusmock-0.38.1, PyGObject-3.56.3
 
 # --- bloque 1 ---
 sed -i '/^SIMULATED_SYSTEM_LOCALE/s/en_IE.UTF-8/en_HK.iso88591/' tests/test-daemon.py

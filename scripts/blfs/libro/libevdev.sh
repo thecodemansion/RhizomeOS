@@ -4,7 +4,7 @@
 # md5: 4202ff132e3efe95fe9ca2c4f8f119f7
 # obligatorias: -
 # recomendadas: -
-# opcionales: Doxygen-1.18.0
+# opcionales: Doxygen-1.18.0, Valgrind-3.27.1
 
 # --- bloque 1 ---
 mkdir build &&
