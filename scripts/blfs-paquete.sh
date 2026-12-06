@@ -5,10 +5,15 @@
 # Lo llama scripts/lfs-aplicar.sh con el disco ya montado en /mnt/lfs y los sistemas de archivos
 # virtuales del kernel también (/dev, /proc, /sys, /run).
 #
-#   1. Descarga el paquete DESDE EL ANFITRIÓN (el LFS todavía no tiene curl ni wget: son de este paso)
-#      a $LFS/sources/blfs/ y comprueba su MD5 con el que da el libro.
-#   2. Escribe el script de construcción: descomprimir, entrar en la carpeta, los bloques del libro
-#      (menos los que dice quitar_bloques(), con su porqué), lo de despues_de() y borrar la carpeta.
+#   1. Descarga el paquete DESDE EL ANFITRIÓN (el LFS no tuvo curl ni wget hasta el paso 1 de BLFS)
+#      a $LFS/sources/blfs/ y comprueba su MD5 con el que da el libro. También las «Additional Downloads»
+#      de la receta (líneas «# extra:»: parches y paquetes que se construyen dentro de este), menos las
+#      que dice quitar_extras(), y las de extra_descargas().
+#   2. Escribe el script de construcción: cargar /etc/profile.d (como haría una sesión: ahí deja Xorg
+#      XORG_PREFIX y XORG_CONFIG), descomprimir, entrar en la carpeta, los bloques del libro (menos los
+#      que dice quitar_bloques(), con su porqué, y con los cambios de reemplazos()), lo de despues_de()
+#      y borrar la carpeta. Si el paquete no es un archivo sino varios que se bajan dentro (las Xorg
+#      Libraries: su «descarga» es una carpeta de la web) o nada, se trabaja en una carpeta vacía.
 #   3. Lo ejecuta en el chroot. BLFS separa lo que se teclea como usuario normal de lo que se teclea
 #      como root; dentro del chroot todo corre como root, igual que el capítulo 8 del LFS.
 #
@@ -22,7 +27,7 @@
 set -uo pipefail
 export LFS=/mnt/lfs
 AQUI=$(cd "$(dirname "$0")/.." && pwd)
-CATALOGOS="$AQUI/scripts/blfs/libro $AQUI/scripts/blfs/propios"   # el libro y las recetas propias
+CATALOGOS="$AQUI/scripts/blfs/propios $AQUI/scripts/blfs/libro"   # una receta propia manda sobre la del libro
 FUENTES=$LFS/sources/blfs
 NPROC=$(nproc)
 ID=${1:?Uso: blfs-paquete.sh <id> (uno de scripts/blfs/libro/indice.tsv o scripts/blfs/propios/indice.tsv)}
@@ -40,10 +45,64 @@ quitar_bloques() {
                                   #   7: PAM, y el LFS no tiene Linux-PAM;
                                   #   8: «make install-sshd» va en la carpeta de blfs-systemd-units: despues_de()
         sudo)    echo 5 ;;        # 5: /etc/pam.d/sudo, solo si hay Linux-PAM (sin él, sudo mira /etc/shadow)
+        # --- X11 (fase A) ---
+        # La documentación se queda fuera cuando pide herramientas que no hay (Doxygen, Sphinx, Gi-DocGen) o
+        # una descarga más; los tests, como siempre. Lo que queda es lo que construye e instala.
+        freetype2)   echo 1 4 ;;  # la documentación (otra descarga)
+        icu)         echo 1 2 ;;  # ejemplos de texto: «ldd <programa>», «readelf <programa>»
+        libxml2)     echo 3 4 5 ;;  # 3: documentación (Doxygen); 4 y 5: tests
+        docbook-xsl) echo 2 4 6 ;;  # 2 y 4: documentación (otra descarga); 6: ejemplo con <version>
+        glib2)       echo 8 ;;    # documentación (Gi-DocGen)
+        libuv)       echo 2 4 ;;  # la página de manual (Sphinx)
+        graphite2)   echo 5 7 ;;  # documentación (Doxygen, asciidoc)
+        fontconfig)  echo 3 ;;    # copia la documentación que --disable-docs no ha generado
+        xorg-env)    echo 3 6 7 8 9 10 11 ;;  # 3: solo para zsh; 6-11: solo si XORG_PREFIX no es /usr
+        # Las tres colecciones de Xorg: 4 en las librerías, ver el resultado de los tests; «bash -e» y «exit»
+        # abren y cierran un shell al teclear (aquí el script ya corre con -e); el 8 de las librerías,
+        # enlaces que solo hacen falta si XORG_PREFIX no es /usr
+        xorg7-lib)   echo 4 5 7 8 ;;
+        xorg7-app)   echo 4 6 ;;
+        xorg7-font)  echo 4 6 ;;
+        llvm)        echo 6 ;;    # tests (necesitan una sesión de systemd --user)
+        mesa)        echo 1 4 6 ;;  # 1: «lspci», para ver qué tarjeta hay; 4: tests; 6: documentación
+        libinput)    echo 3 ;;    # documentación
     esac
 }
 
-# Descargas que el paquete necesita además de la suya: "URL MD5"
+# Cambios en los comandos del libro: expresiones de sed sobre el script de construcción
+reemplazos() {
+    case $1 in
+        # XORG_PREFIX: dónde va Xorg. /usr, como el resto del sistema (el libro deja elegir /opt/xorg)
+        xorg-env) echo 's|<PREFIX>|/usr|' ;;
+        # Mesa. Lo que el libro deja elegir, para esta máquina:
+        #   platforms=x11            el libro: «si no vas a usar GNOME o KDE, probablemente solo x11»
+        #   gallium-drivers=...      Hyper-V no da 3D: el dibujo lo hace la CPU, con llvmpipe (rápido, usa
+        #                            LLVM) o softpipe (de reserva); virgl y svga, las tarjetas virtuales de
+        #                            QEMU y VMware. «auto» compilaría también las de AMD, Intel y NVIDIA, que aquí
+        #                            no hay e iris pediría más paquetes: se añadirán cuando Rhizome vaya a hierro
+        #   vulkan-drivers=""        sin Vulkan: el libro lo indica si no se instala Vulkan-Loader
+        #   sin video-codecs=all     el libro avisa: los códecs con patentes (H.264, H.265, VC-1), «pregunta
+        #                            a tu abogado si vas a distribuirlo». Rhizome se distribuye: fuera
+        mesa) cat << 'EOF'
+s|-D platforms=x11,wayland|-D platforms=x11|
+s|-D gallium-drivers=auto|-D gallium-drivers=llvmpipe,softpipe,virgl,svga|
+s|-D vulkan-drivers=auto|-D vulkan-drivers=""|
+/-D video-codecs=all/d
+EOF
+        ;;
+    esac
+}
+
+# Additional Downloads de la receta que no hacen falta (por un trozo de su URL): las de bloques que se quitan
+quitar_extras() {
+    case $1 in
+        freetype2)   echo freetype-doc ;;
+        libxml2)     echo xmlts ;;            # los tests de conformidad del W3C
+        docbook-xsl) echo docbook-xsl-doc ;;
+    esac
+}
+
+# Descargas que el paquete necesita además de la suya y de las de la receta: "URL MD5"
 extra_descargas() {
     case $1 in
         # El libro no da el MD5 de este; es el de la copia descargada el 06-12-2026
@@ -61,6 +120,37 @@ echo "  paquete para OpenSSL/curl: $(grep -c 'BEGIN CERTIFICATE' /etc/pki/tls/ce
 echo "  temporizador semanal: $(systemctl is-enabled update-pki.timer)"
 EOF
         ;;
+        # --- X11 (fase A) ---
+        xorg-env) cat << 'EOF'
+# Como con sudo: el bloque 5 crea /etc/sudoers.d/xorg con «cat >» (644) y visudo -c exige 440
+chmod 440 /etc/sudoers.d/xorg
+echo "== Comprobación"
+cat /etc/profile.d/xorg.sh | sed 's/^/  /'
+visudo -c
+EOF
+        ;;
+        glib2) cat << 'EOF'
+echo "== Comprobación"
+echo "  glib $(pkg-config --modversion glib-2.0), gobject-introspection $(pkg-config --modversion gobject-introspection-1.0)"
+EOF
+        ;;
+        cmake) echo 'cmake --version | head -1' ;;
+        llvm) cat << 'EOF'
+echo "== Comprobación"
+clang --version | head -1
+echo "  llvm-config $(llvm-config --version), destinos: $(llvm-config --targets-built)"
+EOF
+        ;;
+        xorg7-lib) echo 'echo "  libX11 $(pkg-config --modversion x11), libXext $(pkg-config --modversion xext)"' ;;
+        mesa) cat << 'EOF'
+echo "== Comprobación"
+echo "  gl $(pkg-config --modversion gl), egl $(pkg-config --modversion egl), gbm $(pkg-config --modversion gbm)"
+ls /usr/lib/dri/ | sed 's/^/  dri: /'
+EOF
+        ;;
+        xorg-server) echo 'Xorg -version 2>&1 | grep -E "X.Org X Server|Build" | sed "s/^/  /"' ;;
+        dejavu-fonts) echo 'echo "  fuentes que ve fontconfig: $(fc-list | wc -l); Monospace es: $(fc-match Monospace)"' ;;
+        xinit) echo 'ls -l /usr/bin/startx /usr/bin/xinit /etc/X11/app-defaults/xinitrc | sed "s/^/  /"' ;;
         curl) cat << 'EOF'
 echo "== Comprobación: curl por HTTPS, verificando el certificado con el almacén nuevo"
 curl -sS -o /dev/null -w '  %{http_code} %{url_effective} (TLS verificado)\n' https://www.linuxfromscratch.org/
@@ -128,17 +218,41 @@ descargar() {   # $1 URL, $2 MD5 ; deja el archivo en $FUENTES y comprueba el MD
         echo "  MD5 incorrecto en $(basename "$f"): se borra"; rm -f "$f"; return 1
     fi
 }
-[ -n "$SECO" ] || descargar "$url" "$md5" || exit 1
-[ -n "$SECO" ] || while read -r u m; do [ -n "$u" ] && { descargar "$u" "$m" || exit 1; }; done <<< "$(extra_descargas "$ID")"
+# Sin un archivo propio: no hay descarga («-») o es una carpeta de la web (las Xorg Libraries, Applications y
+# Fonts: el primer bloque lista los archivos y el segundo los baja con wget, ya dentro del LFS)
+case $url in -|*/) sin_archivo=1 ;; *) sin_archivo= ;; esac
+extras=$( { grep '^# extra: ' "$LIBRO/$ID.sh" | cut -d' ' -f3-; extra_descargas "$ID"; } \
+          | while read -r u m; do
+                for q in $(quitar_extras "$ID"); do [[ $u == *"$q"* ]] && continue 2; done
+                echo "$u ${m:--}"
+            done )
+if [ -z "$SECO" ]; then
+    [ -n "$sin_archivo" ] || descargar "$url" "$md5" || exit 1
+    while read -r u m; do [ -n "$u" ] && { descargar "$u" "$m" || exit 1; }; done <<< "$extras"
+fi
 
 quitar=$(quitar_bloques "$ID")
 run=$RUNDIR/blfs-$ID.sh
 {
     echo 'umask 022'
+    echo '# Lo que los paquetes dejan en /etc/profile.d (XORG_PREFIX y XORG_CONFIG, por ejemplo), como en una sesión'
+    echo 'set +e; for f in /etc/profile.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f; set -e'
     echo 'cd /sources/blfs'
-    echo "T=$(basename "$url")"
-    echo 'DIR=$(tar -tf "$T" | head -1 | cut -d/ -f1)'
-    echo 'rm -rf "$DIR"; tar -xf "$T"; cd "$DIR"'
+    if [ -n "$sin_archivo" ]; then
+        echo "DIR=$ID-trabajo"
+        echo 'rm -rf "$DIR"; mkdir "$DIR"; cd "$DIR"'
+    elif [[ $url == *.zip ]]; then
+        # Los .zip no los abre tar, y unzip (libarchive) puede no estar aún: Python, que está desde el LFS
+        echo "T=$(basename "$url")"
+        echo 'DIR=${T%.zip}'
+        echo 'rm -rf "$DIR"; python3 -m zipfile -e "$T" "$DIR"; cd "$DIR"'
+        echo '# si dentro hay una sola carpeta, esa es la del paquete'
+        echo 'if [ "$(ls | wc -l)" = 1 ] && [ -d "$(ls)" ]; then cd "$(ls)"; fi'
+    else
+        echo "T=$(basename "$url")"
+        echo 'DIR=$(tar -tf "$T" | head -1 | cut -d/ -f1)'
+        echo 'rm -rf "$DIR"; tar -xf "$T"; cd "$DIR"'
+    fi
     echo 'echo ">>> $(pwd)"'
     # Los bloques van seguidos en el mismo shell, como al teclearlos: si uno hace «cd build»,
     # el siguiente («ninja install») sigue en build, que es lo que el libro espera.
@@ -151,8 +265,12 @@ run=$RUNDIR/blfs-$ID.sh
     echo
     despues_de "$ID"
     echo
+    echo '# Que el enlazador dinámico conozca las librerías nuevas (meson no lo hace al instalar)'
+    echo 'ldconfig'
     echo 'cd /sources/blfs && rm -rf "$DIR"'
 } > "$run"
+r=$(reemplazos "$ID")
+[ -z "$r" ] || sed -i -e "$r" "$run"
 chmod 644 "$run"
 if grep -q '^# --- bloque .*REEMPLAZAR' "$run"; then
     echo "ALTO en $titulo: queda un bloque con huecos para rellenar (REEMPLAZAR) en $run"; exit 1

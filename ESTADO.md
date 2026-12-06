@@ -153,9 +153,12 @@ a `indice.tsv`. Todo se aplica con la VM encendida o apagada, de una vez y con u
 engancha el disco a WSL, lo aplica con `scripts/lfs-aplicar.sh` (logs en `logs/blfs/`), suelta el disco y la vuelve a
 arrancar. Si algo falla, la VM se queda apagada. Cada argumento es:
 - **un paquete** (`curl`): `scripts/blfs-paquete.sh` lo descarga desde el anfitrión (el LFS aún no tenía curl ni wget),
-  comprueba el MD5 del libro y lo compila en el chroot. Lo que no sale tal cual del libro está en `quitar_bloques()` y
-  `despues_de()`, con su porqué. Los tests no se pasan (en BLFS van en el texto y son opcionales); en su lugar,
-  `despues_de()` prueba que lo instalado funciona;
+  comprueba el MD5 del libro y lo compila en el chroot, con lo que dejan los paquetes en `/etc/profile.d` cargado (ahí
+  pone Xorg `XORG_PREFIX` y `XORG_CONFIG`). También baja las «Additional Downloads» de la receta (parches y paquetes
+  que van dentro, como gobject-introspection en GLib). Lo que no sale tal cual del libro está en `quitar_bloques()`,
+  `reemplazos()`, `quitar_extras()` y `despues_de()`, con su porqué. Los tests no se pasan (en BLFS van en el texto y
+  son opcionales); en su lugar, `despues_de()` prueba que lo instalado funciona. Una receta propia
+  (`scripts/blfs/propios/`) con el mismo id que una del libro la sustituye;
 - **un script** (`scripts/blfs/NN-algo.sh`), que se ejecuta dentro como root;
 - **`NOMBRE=valor`**, una variable para los scripts que vienen detrás (con `@ruta`, el contenido de ese archivo de Windows).
   Así lo personal (el nombre del usuario, su clave pública) se da al ejecutar y no queda en el repositorio.
@@ -175,6 +178,22 @@ pone ahí el del anfitrión para que haya DNS (lo necesita `make-ca -g`). Desapa
 | sudo | Sudo 1.9.17p2 | ✅ Sin PAM (bloque 5 fuera): mira `/etc/shadow`. Paró la primera vez: el bloque 4 del libro crea `00-sudo` con `cat >` (644) y `visudo -c` exige 440; ahora `despues_de()` lo pone en 440 |
 | 05 | Quién usa sudo: el usuario de SSH, en `wheel`. Decisión: **sin contraseña** (`/etc/sudoers.d/10-rhizome`, `NOPASSWD`), como en las imágenes de nube: entra con su clave y no tiene contraseña. Lo del libro (con contraseña) sigue en `00-sudo`; gana la última línea que casa | ✅ `sudo -n whoami` → `root`. Los agentes no estarán en `wheel`. Para volver a lo del libro: borrar `10-rhizome` y darle contraseña al usuario |
 | 06 | Cortafuegos (`scripts/blfs/06-cortafuegos.sh`): tabla `inet filtro` (IPv4 e IPv6 a la vez). Entra: respuestas, `lo`, ICMP, DHCP y SSH; lo demás se tira sin contestar y se apunta con límite (5 por minuto). No reenvía. Sale todo | ✅ Comprobado desde Windows: al puerto 80, antes «rechazado» en 2 s (se sabe que hay alguien); ahora sin respuesta hasta agotar el tiempo, y apuntado en `journalctl -k` (`rhizome: descartado:`). SSH sigue entrando |
+| 07 | El kernel otra vez, con lo que piden las páginas de Mesa y de libinput: `DRM_VGEM` (sin él, el dibujo por CPU, llvmpipe, falla con «couldn't get an RGB, Double-buffered visual»), `INPUT_EVDEV` e `INPUT_UINPUT` | ✅ 22 s. El kernel de 04 pasa a ser el `.anterior`. Comprobado al arrancar: aparece `/dev/dri/renderD128` (el de VGEM) y cinco `/dev/input/event*`. También en `cap10-arranque.sh` |
+| Fase A | **X11, lo mínimo del libro hasta `startx`**: 54 paquetes, en el orden que calcula `scripts/dependencias-blfs.py` a partir de `xinit` (obligatorias y recomendadas). Entre ellos: GLib 2.88.3 con gobject-introspection, ICU, libxml2, CMake 4.4.2, HarfBuzz, Fontconfig, las Xorg Libraries (32), **LLVM 22.1.8 con clang**, **Mesa 26.1.7**, las Xorg Applications (33) y Fonts, **Xorg-Server 21.1.24**, libinput, twm, xterm y xinit | ✅ 06-12-2026, **43 min** en total (LLVM, 26). Cambios sobre el libro, cada uno con su porqué en `blfs-paquete.sh`: fuera la documentación que pide herramientas que no hay y los tests; **Mesa solo para x11, con llvmpipe, softpipe, virgl y svga, sin Vulkan y sin `video-codecs=all`** (el libro avisa de que H.264, H.265 y VC-1 tienen patentes, y Rhizome se distribuye); las fuentes **DejaVu** con receta propia, porque la página del libro no trae descarga. Las Xorg Libraries, Applications y Fonts se bajan dentro del LFS con su wget. Comprobado por SSH: OpenGL 4.6 por CPU (`llvmpipe (LLVM 22.1.8, 256 bits)`, renderizado directo, `glxgears` a 3700 FPS) y `startx` como en el libro (twm, xclock y tres xterm) |
+| 08 | Ajustes de Xorg (`scripts/blfs/08-x11-ajustes.sh`): **teclado español** en X, como en la consola, con Ctrl+Alt+Retroceso para cerrar X; SysRq solo para devolver el teclado; y **la pantalla de Hyper-V** | ✅ La pantalla fue la única parada: X arrancaba y se cerraba con «no screens found». Para X la tarjeta principal es la VGA PCI que Hyper-V emula para la BIOS, que no maneja ningún driver; la de verdad, `hyperv_drm`, cuelga del bus de Hyper-V y X la toma por una segunda GPU. Una sección `OutputClass` con `MatchDriver "hyperv_drm"` y `PrimaryGPU` lo arregla, y en otra máquina no hace nada. Pantalla `Virtual-1` a 1024×768 (Hyper-V admite hasta 1920×1200); `glamor` no se usa sobre llvmpipe (X lo rechaza: sería más lento) |
+
+**Probarlo:** en la consola de Hyper-V, entrar como `root` y escribir `startx`; se sale con `exit` en la xterm «login» o
+con Ctrl+Alt+Retroceso. Por ahora solo root puede hacerlo en la consola: el usuario de SSH no tiene contraseña, y para que
+un usuario normal arranque X sin ser root hace falta que systemd-logind registre su sesión, y eso pide Linux-PAM.
+
+**Lo siguiente, hacia Xfce con aspecto de Windows 11** (el plan de `dependencias-blfs.py` para `xfce4-session` y compañía
+son 129 paquetes; la fase A eran los primeros 54):
+- **Fase B:** la pila de GTK 3 (cairo, pango, gdk-pixbuf, at-spi2, GTK 3) y Rust para librsvg.
+- **Fase C:** Xfce.
+- **Fase D:** el aspecto (tema Fluent de GTK e iconos, panel centrado) y el inicio de sesión gráfico (LightDM).
+  **Decisión pendiente:** LightDM exige **Linux-PAM**, y con él hay que reconstruir shadow, systemd (para `pam_systemd`:
+  sesiones de logind, que también pide polkit para apagar o suspender desde el escritorio), sudo y OpenSSH (`UsePAM`).
+  Y el usuario necesitará contraseña o entrada automática para el escritorio.
 
 ## Decisiones y cambios fuera de esta carpeta
 

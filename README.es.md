@@ -93,6 +93,8 @@ Variante experimental desde cero (LFS):
 | Capítulo 10: Linux 7.1.8 con las opciones del libro, Hyper-V dentro y Landlock el primero; GRUB (BIOS) | ✅ |
 | Capítulo 11: primer arranque en Hyper-V — **Rhizome OS 0.1 «tessera»** arrancó en 16 segundos, con su nombre `rhizome-xxxxxxxx` y DHCP | ✅ |
 | Después del libro (BLFS): arranque de bash con `ll` y un prompt que dice dónde estás; certificados, curl y wget; OpenSSH, solo con clave y nunca como root; sudo; cortafuegos con nftables (fuera del libro) y el kernel recompilado para él | ✅ |
+| BLFS, fase A, X11: 54 paquetes hasta `startx` (LLVM 22 con clang, Mesa 26 dibujando con la CPU por llvmpipe, Xorg-Server 21.1), en 43 minutos; teclado español y la pantalla de Hyper-V como GPU principal | ✅ |
+| BLFS, fases B–D: GTK 3, Xfce, aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -139,6 +141,16 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
    libmnl libnftnl jansson nftables scripts/blfs/04-kernel-netfilter.sh sudo scripts/blfs/05-sudo.sh
    scripts/blfs/06-cortafuegos.sh
    ```
+   y la fase A (X11): `scripts/blfs/07-kernel-x11.sh`, los 54 paquetes que da esto, en su orden, y
+   `scripts/blfs/08-x11-ajustes.sh`:
+   ```
+   py scripts/dependencias-blfs.py libro/blfs/BLFS-BOOK-13.1-systemd-nochunks.html \
+      --hecho libtasn1,p11-kit,make-ca,libunistring,libidn2,libpsl,curl,wget,openssh,libmnl,jansson,sudo,systemd,shadow,dbus,postlfs-config-profile \
+      --sin linux-pam --anade mesa:llvm xinit
+   ```
+   (`--hecho`: lo ya construido arriba o lo que ya trae el LFS; `--sin linux-pam`: una decisión todavía pendiente;
+   `--anade mesa:llvm`: para Mesa, LLVM es opcional, pero sin él no hay llvmpipe, la forma rápida de dibujar con la CPU).
+   Para probarlo: entra como root en la consola de Hyper-V y escribe `startx`.
 
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
 En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.
@@ -155,12 +167,17 @@ Los comandos no se copian a mano: `scripts/extraer-libro.py` lee el HTML del lib
 Cada excepción tiene su motivo al lado, en `modo_de()`, `quitar_bloques()` y `reemplazos()`. Son excepciones los bloques que no son pasos, lo interactivo y huecos como la zona horaria.
 Los tests se ejecutan pero no paran la compilación: su código de salida queda en el log.
 
-Con BLFS es igual: `scripts/extraer-blfs.py` saca un script por paquete a `scripts/blfs/libro/`, y `blfs-paquete.sh`
-descarga el paquete desde el anfitrión, comprueba su MD5 y lo compila en el chroot. Sus excepciones están en
-`quitar_bloques()` y `despues_de()`. Los tests de BLFS no se pasan, porque el libro los deja como opcionales. En su lugar,
-se comprueba que lo instalado funciona: curl y wget por HTTPS, `sshd -t`…
+Con BLFS es igual: `scripts/extraer-blfs.py` saca un script por paquete a `scripts/blfs/libro/`, con las «Additional
+Downloads» del libro (parches, paquetes que van dentro) en la cabecera, y `blfs-paquete.sh` lo descarga todo desde el
+anfitrión, comprueba el MD5 y lo compila en el chroot. Sus excepciones están en `quitar_bloques()`, `reemplazos()`,
+`quitar_extras()` y `despues_de()`, cada una con su porqué. Los tests de BLFS no se pasan, porque el libro los deja como
+opcionales. En su lugar, se comprueba que lo instalado funciona: curl y wget por HTTPS, `sshd -t`, `clang --version`…
+Qué paquetes construir, y en qué orden, también sale del libro: `scripts/dependencias-blfs.py` recorre hacia atrás las
+dependencias obligatorias y recomendadas desde un objetivo (por ejemplo `xinit`) y las ordena. Donde las recomendadas
+forman un ciclo (FreeType y HarfBuzz se recomiendan la una a la otra), lo rompe por la recomendada y lo avisa.
 Lo que BLFS no trae (nftables) tiene receta propia, con el mismo formato, en `scripts/blfs/propios/`. Como no hay un MD5
-del libro, se verifica la firma GPG del proyecto y se apunta el MD5 del archivo verificado.
+del libro, se verifica la firma GPG del proyecto y se apunta el MD5 del archivo verificado. Una receta de ahí con el
+mismo id que una del libro la sustituye (las fuentes DejaVu: la página del libro no tiene descarga).
 
 ## Estructura
 
@@ -174,6 +191,7 @@ scripts/                  la variante experimental LFS
   cap04-preparacion.sh    carpetas y usuario lfs (capítulo 4)
   extraer-libro.py        convierte el HTML del libro en un script por sección
   extraer-blfs.py         lo mismo con el libro BLFS: un script por paquete
+  dependencias-blfs.py    qué construir para un objetivo de BLFS, y en qué orden, con las dependencias del libro
   construir.sh            compila los capítulos 5 a 8
   cap09-configuracion.sh  capítulo 9, ya relleno con las decisiones de Rhizome (nombre, DHCP, idiomas, root)
   cap10-arranque.sh       capítulo 10: fstab, configuración y compilación del kernel, GRUB
@@ -183,9 +201,9 @@ scripts/                  la variante experimental LFS
   blfs-paquete.sh         descarga y compila un paquete de BLFS dentro del sistema
   blfs/                   después del libro, un script por cambio (01 arranque de bash, `ll` = `ls -l`;
                           02 /etc/profile.d; 03 el usuario que entra por SSH; 04 kernel para el cortafuegos;
-                          05 sudo; 06 el cortafuegos)
+                          05 sudo; 06 el cortafuegos; 07 kernel para X11 y Mesa; 08 ajustes de Xorg)
   blfs/libro/             los comandos sacados de BLFS, indice.tsv y su licencia
-  blfs/propios/           recetas propias de lo que BLFS no trae (nftables), con el mismo formato
+  blfs/propios/           recetas propias de lo que BLFS no trae (nftables, fuentes DejaVu), con el mismo formato
   libro/                  los comandos extraídos, indice.tsv y su licencia
 ```
 

@@ -11,3 +11,4 @@ desde ahí `blfs-paquete.sh` lo comprueba como cualquier otro.
 | Paquete | Por qué | Firma |
 |---|---|---|
 | libnftnl 1.3.2, nftables 1.1.7 | BLFS solo trae iptables. nftables es lo que lo sustituye desde hace años (Debian lo usa por defecto desde la 10) y lo que limitará la red de cada agente | Netfilter Core Team, `8C5F 7146 A175 7A65 E242 2A94 D70D 1A66 6ACF 2B21` ([clave](https://www.netfilter.org/files/coreteam-gpg-key-0xD70D1A666ACF2B21.txt)); verificada el 06-12-2026 |
+| DejaVu Fonts 2.37 | El libro la recomienda en «TTF and OTF fonts», pero esa página no es un paquete y no da descarga. **Sustituye** a la receta del libro con el mismo id (`dejavu-fonts`): aquí se busca antes que en `libro/` | El proyecto no firma sus versiones. Descarga de su GitHub por HTTPS; el SHA-256 (`fa9ca4d1…e17d7`) coincide con el que publican las distribuciones |

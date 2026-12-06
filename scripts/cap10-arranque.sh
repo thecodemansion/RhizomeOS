@@ -86,6 +86,8 @@ $C -e SECURITY -e SECURITY_LANDLOCK --set-str LSM "landlock,lockdown,yama,integr
 #    ritmo), cuotas de tráfico por agente, NAT (la red de los agentes) y fib (comprobar el origen)
 $C -e NFT_LOG -e NF_LOG_SYSLOG -e NFT_LIMIT -e NFT_QUOTA -e NFT_NAT -e NFT_MASQ \
    -e NFT_FIB_INET -e NFT_FIB_IPV4 -e NFT_FIB_IPV6
+# 4) Lo que añadió BLFS 07 para X11: el dibujo por CPU de Mesa (llvmpipe necesita VGEM) y la entrada por evdev
+$C -e DRM_VGEM -e INPUT_EVDEV -e INPUT_UINPUT
 make olddefconfig
 
 echo "== 10.3 Comprobación de la configuración"
@@ -97,7 +99,8 @@ for o in PSI CGROUPS MEMCG CGROUP_SCHED RELOCATABLE RANDOMIZE_BASE STACKPROTECTO
          HYPERV HYPERV_UTILS HYPERV_BALLOON HYPERV_STORAGE HYPERV_NET HYPERV_KEYBOARD HID_HYPERV_MOUSE \
          DRM_HYPERV HYPERV_VSOCKETS \
          SECURITY_LANDLOCK BPF_SYSCALL CGROUP_BPF NF_TABLES \
-         NFT_LOG NF_LOG_SYSLOG NFT_LIMIT NFT_QUOTA NFT_NAT NFT_MASQ NFT_FIB_INET; do
+         NFT_LOG NF_LOG_SYSLOG NFT_LIMIT NFT_QUOTA NFT_NAT NFT_MASQ NFT_FIB_INET \
+         DRM_VGEM INPUT_EVDEV INPUT_UINPUT; do
     if grep -q "^CONFIG_$o=y$" .config; then echo "  sí  $o"; else echo "  FALTA $o ($(grep -E "CONFIG_$o[= ]" .config || echo 'no aparece'))"; mal=1; fi
 done
 for o in WERROR PSI_DEFAULT_DISABLED IKHEADERS RT_GROUP_SCHED EXPERT UEVENT_HELPER FW_LOADER_USER_HELPER LEGACY_TIOCSTI; do

@@ -93,6 +93,8 @@ Experimental from-scratch variant (LFS):
 | Chapter 10: Linux 7.1.8 with the book's options, Hyper-V built in and Landlock first; GRUB (BIOS) | ✅ |
 | Chapter 11: first boot in Hyper-V — **Rhizome OS 0.1 "tessera"** booted in 16 seconds, with its own `rhizome-xxxxxxxx` name and DHCP | ✅ |
 | After the book (BLFS): bash startup files with `ll` and a prompt that shows where you are; certificates, curl and wget; OpenSSH, keys only and never as root; sudo; an nftables firewall (not in the book) and the kernel rebuilt for it | ✅ |
+| BLFS phase A, X11: 54 packages up to `startx` (LLVM 22 with clang, Mesa 26 drawing on the CPU with llvmpipe, Xorg-Server 21.1), in 43 minutes; Spanish keyboard and the Hyper-V screen as the primary GPU | ✅ |
+| BLFS phases B–D: GTK 3, Xfce, a Windows 11 look and a graphical login | ⏳ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -139,6 +141,16 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
    libmnl libnftnl jansson nftables scripts/blfs/04-kernel-netfilter.sh sudo scripts/blfs/05-sudo.sh
    scripts/blfs/06-cortafuegos.sh
    ```
+   and phase A (X11): `scripts/blfs/07-kernel-x11.sh`, the 54 packages this lists, in its order, and
+   `scripts/blfs/08-x11-ajustes.sh`:
+   ```
+   py scripts/dependencias-blfs.py libro/blfs/BLFS-BOOK-13.1-systemd-nochunks.html \
+      --hecho libtasn1,p11-kit,make-ca,libunistring,libidn2,libpsl,curl,wget,openssh,libmnl,jansson,sudo,systemd,shadow,dbus,postlfs-config-profile \
+      --sin linux-pam --anade mesa:llvm xinit
+   ```
+   (`--hecho`: already built above, or already in LFS; `--sin linux-pam`: still a pending decision; `--anade mesa:llvm`:
+   for Mesa, LLVM is optional, but without it there is no llvmpipe, the fast way to draw on the CPU.)
+   To try it: log in as root on the Hyper-V console and type `startx`.
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
@@ -155,12 +167,17 @@ into `scripts/libro/`, plus an index, `indice.tsv`.
 Each exception has its reason next to it, in `modo_de()`, `quitar_bloques()` and `reemplazos()`. Exceptions are blocks that are not meant to run, interactive steps and placeholders such as the time zone.
 Test suites run but don't stop the build; their exit code goes into the log.
 
-BLFS works the same way: `scripts/extraer-blfs.py` writes one script per package into `scripts/blfs/libro/`, and
-`blfs-paquete.sh` downloads the package on the host, checks its MD5 and builds it in the chroot. Its exceptions are in
-`quitar_bloques()` and `despues_de()`. BLFS test suites are not run, because the book leaves them optional. Instead,
-each package is checked to work: curl and wget over HTTPS, `sshd -t`…
+BLFS works the same way: `scripts/extraer-blfs.py` writes one script per package into `scripts/blfs/libro/`, with the
+book's "Additional Downloads" (patches, bundled packages) in its header, and `blfs-paquete.sh` downloads everything on
+the host, checks the MD5 and builds it in the chroot. Its exceptions are in `quitar_bloques()`, `reemplazos()`,
+`quitar_extras()` and `despues_de()`, each with its reason. BLFS test suites are not run, because the book leaves them
+optional. Instead, each package is checked to work: curl and wget over HTTPS, `sshd -t`, `clang --version`…
+Which packages to build, and in what order, comes from the book too: `scripts/dependencias-blfs.py` follows the required
+and recommended dependencies backwards from a goal (for example `xinit`) and sorts them. Where recommended dependencies
+form a cycle (FreeType and HarfBuzz recommend each other), it breaks the cycle at the recommendation and says so.
 What BLFS doesn't have (nftables) gets its own recipe, in the same format, in `scripts/blfs/propios/`. With no MD5 from the
-book, the project's GPG signature is verified and the MD5 of the verified file is recorded.
+book, the project's GPG signature is verified and the MD5 of the verified file is recorded. A recipe there with the same
+id as one from the book replaces it (DejaVu fonts: the book's page has no download).
 
 ## Repository layout
 
@@ -174,6 +191,7 @@ scripts/                  the experimental LFS variant
   cap04-preparacion.sh    directories and the lfs user (chapter 4)
   extraer-libro.py        turns the book's HTML into one script per section
   extraer-blfs.py         the same for the BLFS book: one script per package
+  dependencias-blfs.py    what to build for a BLFS goal, and in what order, from the book's dependencies
   construir.sh            builds chapters 5 to 8
   cap09-configuracion.sh  chapter 9, filled in with Rhizome's choices (hostname, DHCP, languages, root)
   cap10-arranque.sh       chapter 10: fstab, kernel configuration and build, GRUB
@@ -183,9 +201,9 @@ scripts/                  the experimental LFS variant
   blfs-paquete.sh         downloads and builds one BLFS package inside the system
   blfs/                   after the book, one script per change (01 bash startup files, `ll` = `ls -l`;
                           02 /etc/profile.d; 03 the user who logs in over SSH; 04 kernel for the firewall;
-                          05 sudo; 06 the firewall)
+                          05 sudo; 06 the firewall; 07 kernel for X11 and Mesa; 08 Xorg settings)
   blfs/libro/             the commands extracted from BLFS, indice.tsv and their license
-  blfs/propios/           our own recipes for what BLFS doesn't have (nftables), in the same format
+  blfs/propios/           our own recipes for what BLFS doesn't have (nftables, DejaVu fonts), in the same format
   libro/                  the extracted commands, indice.tsv and their license
 ```
 

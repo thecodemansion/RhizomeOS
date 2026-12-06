@@ -31,6 +31,7 @@ else mountpoint -q $LFS/dev/shm || mount -t tmpfs -o nosuid,nodev tmpfs $LFS/dev
 # así que se le pone el del anfitrión; desaparece al desmontar.
 mkdir -p $LFS/run/systemd/resolve
 cp -L /etc/resolv.conf $LFS/run/systemd/resolve/stub-resolv.conf
+echo "== Espacio en el disco del LFS: $(df -h --output=used,avail,pcent $LFS | tail -1 | awk '{print $1 " usados, " $2 " libres (" $3 ")"}')"
 
 for a in "$@"; do
     if [[ $a =~ ^[A-Z_][A-Z0-9_]*= ]]; then

@@ -1,0 +1,20 @@
+# harfBuzz-14.3.1
+# id: harfbuzz
+# descarga: https://github.com/harfbuzz/harfbuzz/releases/download/14.3.1/harfbuzz-14.3.1.tar.xz
+# md5: 4baccda978c92e5f27702ed8b3ceefa7
+# obligatorias: -
+# recomendadas: FreeType-2.14.3, Graphite2-1.3.14, texlive-20260301-source, icu-78.3
+# opcionales: Cairo-1.18.4, Git-2.55.0
+
+# --- bloque 1 ---
+mkdir build &&
+cd    build &&
+
+meson setup ..             \
+      --prefix=/usr        \
+      --buildtype=release  \
+      -D graphite2=enabled &&
+ninja
+
+# --- bloque 2 (como root) ---
+ninja install
