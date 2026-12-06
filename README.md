@@ -72,7 +72,7 @@ Rhizome OS starts from the other end:
 
 | Step | Status |
 |---|---|
-| Debian 13 base image: btrfs, UEFI, boots in Hyper-V | ⬜ next |
+| Debian 13 base image: btrfs, UEFI with Secure Boot, factory snapshot, boots in Hyper-V (`debian/`, 83 seconds) | ✅ |
 | Rhizome apt repository, signed | ⬜ |
 | Desktop: X11 and Xfce with a Windows 11 look; xrdp, off | ⬜ |
 | `agentd`, the agent layer. First milestone: about 10 MCP tools, sandbox, snapshot and rollback, audit | ⬜ |
@@ -146,6 +146,7 @@ Test suites run but don't stop the build; their exit code goes into the log.
 
 ```
 ESTADO.md                 log and decisions (Spanish)
+debian/                   the Debian 13 base image, one script per chapter (D1 to D7)
 scripts/                  the experimental LFS variant
   montar-disco.ps1        creates and attaches the virtual disk (Windows, elevated)
   lfs-disco.sh            mounts the LFS partition in WSL

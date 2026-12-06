@@ -11,7 +11,7 @@ el mismo día sigue como **variante experimental «from scratch»** y para apren
 
 | Fase | Qué | Notas |
 |---|---|---|
-| 1 | Imagen base Debian 13 | `mmdebstrap trixie` en un disco nuevo `disco/rhizome.vhdx`: GPT con partición EFI + **btrfs** (subvolúmenes `@`, `@home`, `@snapshots`) para poder deshacer desde el primer día. Arranque UEFI en Hyper-V de 2.ª generación (shim firmado de Debian, o arranque seguro desactivado). Lleva ya las decisiones de abajo: nombre, red, root, idioma |
+| 1 ✅ | Imagen base Debian 13 | `mmdebstrap trixie` en un disco nuevo `disco/rhizome.vhdx`: GPT con partición EFI + **btrfs** (subvolúmenes `@`, `@home`, `@snapshots`) para poder deshacer desde el primer día. Arranque UEFI en Hyper-V de 2.ª generación (shim firmado de Debian, o arranque seguro desactivado). Lleva ya las decisiones de abajo: nombre, red, root, idioma |
 | 2 | Repositorio apt propio | En el servidor del usuario: nginx + reprepro o aptly, **firmado con GPG**. Solo paquetes de Rhizome; lo de Debian viene de sus espejos. Recetas con `dpkg-buildpackage` |
 | 3 | Escritorio | X11 + Xfce de Debian, con aspecto de Windows 11: tema Fluent, iconos, panel abajo centrado, Whisker Menu como «Inicio», fuente Selawik y LightDM. Solo temas libres, ningún archivo de Microsoft. xrdp instalado y **desactivado** |
 | 4 | `agentd`, la capa de agentes | Herramientas MCP tipadas, sandbox por agente (cgroup + nftables + Landlock), snapshots btrfs antes de cada tarea, auditoría, aprobaciones y la pasarela de modelos. Primer hito: unas 10 herramientas |
@@ -21,8 +21,27 @@ el mismo día sigue como **variante experimental «from scratch»** y para apren
 | 8 | Motor gráfico propio | Programa X11 (Xlib/XCB); pinta por software (XShm) u OpenGL (Mesa). Lenguaje por decidir |
 | 9 | Instalador / ISO | live-build o debian-installer con preseed. Instalación normal (pregunta contraseña de root, idioma y teclado) y desatendida (root `toor` caducada) |
 
-Kernel: el de Debian ya trae lo necesario para Hyper-V, btrfs, cgroups v2 y eBPF. Hay que comprobar que Landlock y
-`hv_sock` (sesión mejorada de Hyper-V) estén activos. Si algo falta, `linux-image-rhizome` en el repositorio propio.
+Kernel: el de Debian (6.12) ya trae lo necesario. Comprobado en D5: Landlock activo de serie y el primero de
+`CONFIG_LSM`, eBPF para cgroups, `hv_sock` y los drivers de Hyper-V. No hace falta un kernel propio.
+
+### Fase 1, en capítulos (como el LFS): ✅ hecha el 06-12-2026, en 83 segundos
+
+Un script por capítulo en `debian/`, con log en `logs/debian/` y su línea en `logs/progreso.tsv`. Se pueden relanzar:
+cada uno mira si ya está hecho.
+
+| Cap. | Qué | Script | En el LFS era | Resultado |
+|---|---|---|---|---|
+| D1 | Anfitrión: mmdebstrap, btrfs-progs, dosfstools y el llavero de Debian | `d1-anfitrion.sh` | cap. 2 | ✅ El llavero de Ubuntu (2023) vale: Debian 13 va firmado también con la llave de Debian 12 |
+| D2 | Disco `disco/rhizome.vhdx` (64 GB, dinámico): GPT, EFI 512 MB, btrfs `@` `@home` `@snapshots` | `disco.ps1` (UAC) + `d2-disco.sh` | 2.4–2.7 | ✅ |
+| D3 | Sistema base con `mmdebstrap --variant=minbase` | `d3-base.sh` | caps. 3–8 | ✅ 51 s: Debian 13.8, 168 paquetes, 436 MB, kernel 6.12.118 |
+| D4 | Configuración: las decisiones de arriba, más hora de Madrid y `machine-id` vacío | `d4-configuracion.sh` | cap. 9 | ✅ |
+| D5 | fstab, GRUB UEFI con arranque seguro (shim) en `EFI/debian` y `EFI/BOOT`, initramfs con los drivers de Hyper-V | `d5-arranque.sh` | cap. 10 | ✅ |
+| D6 | Copia de fábrica: instantánea de solo lectura `@snapshots/fabrica-20261206` | `d6-copia.sh` | — | ✅ 0 bytes propios |
+| D7 | Primer arranque: VM «Rhizome OS» de 2.ª generación, arranque seguro, 4 GB, 4 CPU, Default Switch | `hyperv.ps1` (UAC) | cap. 11 | ✅ Arrancó, IP por DHCP, Hyper-V ve «Debian GNU/Linux 6.12.118» |
+
+**Pendiente al retomar Debian:**
+- Hyper-V ve el nombre `rhizome`, sin los 8 dígitos. Hay que mirar si el systemd de Debian 13 entiende los `?` de `/etc/hostname`; el del LFS (261) sí. Si no, que lo ponga un servicio del primer arranque a partir del machine-id.
+- La VM se dejó encendida. Para volver a trabajar en el disco desde WSL, hay que apagarla y pasar `debian\disco.ps1`.
 
 ### Decisiones de configuración (06-12-2026)
 
