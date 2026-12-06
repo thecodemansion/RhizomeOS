@@ -114,14 +114,15 @@ Si WSL apaga la distro, el montaje de `/mnt/lfs` se pierde, pero los scripts lo 
 | 5 | Compilador cruzado (binutils, GCC, glibc…) | ✅ 7 min; 1 SBU = 31 s; comprobaciones de cordura de glibc correctas |
 | 6 | Herramientas temporales | ✅ 13 min |
 | 7 | Entrar en chroot y herramientas extra | ✅ Copia del sistema temporal en `copias/lfs-temp-tools-13.1-systemd.tar.xz` |
-| 8 | El sistema de verdad (~80 paquetes) | ⏳ `construir.sh 8`, con tests que no paran la compilación. Se paró en 8.23 GMP: el extractor había cogido como comando una nota solo para 32 bits (`ABI=32 ./configure ...`); ya está quitada en `quitar_bloques`. GMP pasó sus 199 tests críticos |
-| 9 | Configuración | ⬜ preparado en `scripts/cap09-configuracion.sh` (sin ejecutar), con las decisiones de configuración de arriba |
+| 8 | El sistema de verdad (82 secciones) | ✅ 132 min de compilación; GCC sola, 57 min (con sus tests). Tres paradas, ya resueltas: **8.23 GMP**, porque el extractor había cogido como comando una nota solo para 32 bits (`ABI=32 ./configure ...`); **8.74 Vim**, porque `vim -c ':options'` abre el editor y espera teclado (las dos, quitadas en `quitar_bloques`); y **8.81 Util-linux**, porque un test llama a `sync()` y se colgó 10 horas en WSLg (ver abajo). Tests: GMP, 199 críticos OK; Util-linux, 367 OK; E2fsprogs, 393 OK y 1 fallo, `m_assume_storage_prezeroed`, que el libro da como conocido |
+| 9 | Configuración | ✅ `scripts/cap09-configuracion.sh`, con las decisiones de configuración de arriba. Comprobado: `/etc/hostname` = `rhizome-????????`, locales `es_ES.utf8` y `en_US.utf8`, root `toor` caducada. Ojo: `/etc/machine-id` ya existe (lo crea 8.77); en una imagen para clonar tendría que ir vacío |
 | 10 | fstab, kernel y GRUB | ⬜ |
 | 11 | Arrancarlo | ⬜ en Hyper-V (el VHDX tal cual) |
 
 ## Decisiones y cambios fuera de esta carpeta
 
 - En el Ubuntu-24.04 de WSL: instalados `bison m4 texinfo qemu-utils`, y `/usr/bin/sh` apunta a bash (antes, dash).
+- **WSLg desactivado** (`guiApplications=false` en el `.wslconfig` de Windows, 06-12-2026). Su memoria compartida (`/mnt/shared_memory`, de tipo virtiofs) dejó de contestar a `sync()` desde Windows. Como todas las distros de WSL comparten kernel, cualquier `sync` se colgaba para siempre: el proceso se queda en `request_wait_answer` → `fuse_sync_fs` y no se puede matar. Solo lo arregla `wsl --shutdown`. Sin WSLg, los programas gráficos de Linux no abren ventanas en Windows.
 - No se ha apartado `/etc/bash.bashrc` del anfitrión, aunque el libro lo pide en 4.4: los scripts compilan con `env -i` y no lo leen.
 - `D:\LFS` (tres carpetas vacías de un primer intento) se puede borrar.
 - El intento anterior de LFS (abril de 2026) se quedó en esta carpeta vacía.

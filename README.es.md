@@ -88,8 +88,9 @@ Variante experimental desde cero (LFS):
 | Capítulos 2–4: anfitrión, disco virtual, fuentes (94 archivos verificados) | ✅ |
 | Capítulos 5–6: compilador cruzado y herramientas temporales | ✅ |
 | Capítulo 7: chroot y herramientas extra | ✅ |
-| Capítulo 8: el sistema de verdad (~80 paquetes) | ⏳ en marcha |
-| Capítulos 9–11: configuración, kernel, GRUB, primer arranque | ⬜ |
+| Capítulo 8: el sistema de verdad (82 secciones, 132 minutos de compilación) | ✅ |
+| Capítulo 9: configuración (nombre `rhizome-????????`, DHCP, inglés y español) | ✅ |
+| Capítulos 10–11: kernel, GRUB, primer arranque | ⬜ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -124,6 +125,7 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
 4. **Preparación:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap04-preparacion.sh`
 5. **Compilar:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/construir.sh 5`, y luego lo mismo con `6`, `7` y `8`.
    Salta lo que ya está hecho, así que tras un fallo se arregla y se vuelve a lanzar el mismo comando.
+6. **Configuración (capítulo 9):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap09-configuracion.sh`
 
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
 En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.
@@ -151,6 +153,7 @@ scripts/                  la variante experimental LFS
   cap04-preparacion.sh    carpetas y usuario lfs (capítulo 4)
   extraer-libro.py        convierte el HTML del libro en un script por sección
   construir.sh            compila los capítulos 5 a 8
+  cap09-configuracion.sh  capítulo 9, ya relleno con las decisiones de Rhizome (nombre, DHCP, idiomas, root)
   libro/                  los comandos extraídos, indice.tsv y su licencia
 ```
 

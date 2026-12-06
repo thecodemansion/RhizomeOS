@@ -58,6 +58,7 @@ quitar_bloques() {
         ch-system-shadow)     echo 11 ;;    # 8.30: «passwd root» pide la contraseña: se pone en el capítulo 9
         ch-system-gmp)        echo 1 ;;     # 8.23: «ABI=32 ./configure ...» es una nota solo para x86 de 32 bits
         ch-system-bash)       echo 6 ;;     # 8.39: «exec bash --login», igual que en 7.6
+        ch-system-vim)        echo 10 ;;    # 8.74: «vim -c ':options'» solo enseña las opciones; abre Vim y espera teclado
     esac
 }
 

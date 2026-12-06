@@ -88,8 +88,9 @@ Experimental from-scratch variant (LFS):
 | Chapters 2–4: host, virtual disk, sources (94 files verified) | ✅ |
 | Chapters 5–6: cross toolchain and temporary tools | ✅ |
 | Chapter 7: chroot and extra tools | ✅ |
-| Chapter 8: the real system (~80 packages) | ⏳ in progress |
-| Chapters 9–11: configuration, kernel, GRUB, first boot | ⬜ |
+| Chapter 8: the real system (82 sections, 132 minutes of building) | ✅ |
+| Chapter 9: configuration (hostname `rhizome-????????`, DHCP, English and Spanish) | ✅ |
+| Chapters 10–11: kernel, GRUB, first boot | ⬜ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -124,6 +125,7 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
 4. **Preparation:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap04-preparacion.sh`
 5. **Build:** `wsl -d Ubuntu-24.04 -u root -- bash scripts/construir.sh 5`, then the same with `6`, `7` and `8`.
    Finished sections are skipped, so after a failure you fix it and run the same command again.
+6. **Configuration (chapter 9):** `wsl -d Ubuntu-24.04 -u root -- bash scripts/cap09-configuracion.sh`
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.
@@ -151,6 +153,7 @@ scripts/                  the experimental LFS variant
   cap04-preparacion.sh    directories and the lfs user (chapter 4)
   extraer-libro.py        turns the book's HTML into one script per section
   construir.sh            builds chapters 5 to 8
+  cap09-configuracion.sh  chapter 9, filled in with Rhizome's choices (hostname, DHCP, languages, root)
   libro/                  the extracted commands, indice.tsv and their license
 ```
 
