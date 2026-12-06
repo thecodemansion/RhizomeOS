@@ -96,7 +96,7 @@ Variante experimental desde cero (LFS):
 | BLFS, fase A, X11: 54 paquetes hasta `startx` (LLVM 22 con clang, Mesa 26 dibujando con la CPU por llvmpipe, Xorg-Server 21.1), en 43 minutos; teclado español y la pantalla de Hyper-V como GPU principal | ✅ |
 | BLFS, fase B, GTK 3: 22 paquetes (Rust 1.97, cairo, pango, librsvg, GTK 3.24), en 35 minutos. Las imágenes se abren con glycin: decodificadores escritos en Rust, cada uno en una caja de bubblewrap sin red; por eso el kernel lleva ya «user namespaces» | ✅ |
 | BLFS, fase C, Linux-PAM y Xfce 4.20: PAM con control de la calidad de las contraseñas, y shadow, systemd, sudo y OpenSSH reconstruidos sobre él; después, 58 paquetes hasta el escritorio completo (xfwm4, panel, Thunar, terminal, Mousepad, polkit), en 11 minutos de compilación | ✅ |
-| BLFS, fase D: aspecto de Windows 11 e inicio de sesión gráfico | ⏳ |
+| BLFS, fase D, el aspecto de Windows 11: arranca en modo gráfico y entra solo (LightDM); tema Fluent con sus iconos y cursores, la letra Selawik, el menú Inicio y la barra de tareas centrados abajo, y arte propio (el fondo y el botón de Inicio), todo como valores por defecto del sistema; 22 paquetes en 2 minutos | ✅ |
 
 El registro detallado y las decisiones están en [ESTADO.md](ESTADO.md).
 
@@ -179,6 +179,17 @@ En esa Ubuntu, instala `bison m4 texinfo qemu-utils` y haz que `/bin/sh` apunte 
      a `--hecho` lo de la fase B; se añade `--ignora libnotify:xfce4-notifyd`; y se añade `--anade accountsservice:json-c`.
      El `--ignora` hace falta porque libnotify pide un demonio de notificaciones, pero solo en tiempo de ejecución. El
      `--anade`, porque AccountsService 26.27.3 necesita json-c y su página del libro no lo dice.
+
+   La fase D (el aspecto de Windows 11 y la entrada automática):
+   ```
+   lxml itstool pathspec vcs_versioning setuptools_scm pluggy poetry-core tomlkit trove-classifiers hatchling pygments
+   gtk-doc libgpg-error libgcrypt lightdm sassc selawik-fonts fluent-gtk-theme fluent-icon-theme
+   xfce4-whiskermenu-plugin xfce4-docklike-plugin xfdesktop@3 scripts/blfs/10-escritorio-w11.sh
+   USUARIO=<usuario> scripts/blfs/11-entrada-automatica.sh
+   ```
+   (GTK-Doc y los nueve paquetes de Python que van delante: el libro lo da como opcional, pero el `autoreconf` de
+   LightDM lo exige. Los temas, la letra, Whisker Menu y Docklike no están en el libro: son recetas propias, en
+   `scripts/blfs/propios/`. `xfdesktop@3`: se reconstruye con el fondo de Rhizome por defecto).
 
 Los logs van a `logs/`, y un resumen con los tiempos a `logs/progreso.tsv`.
 En una máquina de 12 hilos, el capítulo 5 tardó 7 minutos y el 6, 13.

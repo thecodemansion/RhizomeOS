@@ -105,6 +105,13 @@ quitar_bloques() {
         xfce4-notifyd) echo 3 ;;  # arranca el demonio y manda una notificación: es para probarlo en una sesión
         xfce4-session) echo 4 5 ;;  # ~/.xinitrc y startx de quien teclea: cómo arranca el escritorio es de la fase D
         polkit)      [ "$ID" = polkit ] || echo 1 ;;  # al reconstruir (polkit@2), el usuario polkitd ya existe y useradd fallaría
+        # --- LightDM y el aspecto (fase D) ---
+        lightdm)     echo 6 7 ;;  # 6: el enlace a /opt/xorg/bin/Xorg, solo si Xorg va en /opt (aquí va en /usr, y /usr/bin/X
+                                  #   ya apunta a Xorg); 7: «make install-lightdm» va en la carpeta de blfs-systemd-units:
+                                  #   despues_de()
+        # Tests: los de los módulos de Python bajan cosas de internet a un entorno virtual (pytest y sus extensiones)
+        vcs_versioning|setuptools_scm|poetry-core|tomlkit|pygments) echo 3 ;;
+        gtk-doc)     echo 3 ;;    # tests
     esac
 }
 
@@ -165,6 +172,12 @@ EOF
         # compila sin vendordir y solo lee /etc/pam.d: pkexec caería en «other», que lo deniega todo. Como hace el libro
         # con systemd (-D pamconfdir=/etc/pam.d), se manda a /etc/pam.d
         polkit) con_pam && echo 's|-D session_tracking=logind \\$|-D session_tracking=logind -D pam_prefix=/etc/pam.d \\|' ;;
+        # --- LightDM y el aspecto (fase D) ---
+        # El fondo de escritorio por defecto: el de Rhizome (lo deja scripts/blfs/10-escritorio-w11.sh). xfdesktop guarda el
+        # fondo de cada usuario por nombre de monitor (monitorVirtual-1, monitorHDMI-1...), que no se sabe de antemano; el
+        # que se le da al compilar vale para todos los usuarios y todos los monitores mientras nadie elija otro. Es como lo
+        # hacen las distribuciones. Se reconstruye para esto: xfdesktop@3
+        xfdesktop) echo 's|^./configure --prefix=/usr &&$|./configure --prefix=/usr --with-default-backdrop-filename=/usr/share/backgrounds/rhizome/rhizome.svg \&\&|' ;;
     esac
 }
 
@@ -188,6 +201,10 @@ extra_descargas() {
     case $1 in
         # El libro no da el MD5 de este; es el de la copia descargada el 06-12-2026
         openssh) echo "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-systemd-units-20251204.tar.xz 5e36b19bcc9a817051a88c4167b51030" ;;
+        # El greeter (la pantalla de entrada) se construye dentro de LightDM (bloques 4 y 5), pero el libro lo da en su
+        # sección, no en las «Additional Downloads», y el extractor no lo ve. Su MD5 sí es el del libro
+        lightdm) echo "https://github.com/Xubuntu/lightdm-gtk-greeter/releases/download/lightdm-gtk-greeter-2.0.9/lightdm-gtk-greeter-2.0.9.tar.gz 35752d730f39293c2bbe884ef6963830"
+                 echo "https://www.linuxfromscratch.org/blfs/downloads/13.1-systemd/blfs-systemd-units-20251204.tar.xz 5e36b19bcc9a817051a88c4167b51030" ;;
     esac
 }
 
@@ -336,6 +353,78 @@ EOF
 echo "== Comprobación: las sesiones de logind por PAM"
 ls /usr/lib/security/pam_systemd.so | sed 's/^/  /'
 grep pam_systemd /etc/pam.d/system-session | sed 's/^/  /'
+EOF
+        ;;
+        # --- LightDM y el aspecto (fase D) ---
+        lxml) echo 'python3 -c "import lxml.etree as e; print(\"  lxml\", e.__version__)"' ;;
+        itstool) echo 'itstool --version | sed "s/^/  /"' ;;
+        hatchling) echo 'python3 -c "import hatchling, pathspec, pluggy, tomlkit, trove_classifiers; print(\"  hatchling y sus dependencias: importan bien\")"' ;;
+        pygments) echo 'pygmentize -V | sed "s/^/  /"' ;;
+        gtk-doc) echo 'gtkdocize --version | sed "s/^/  gtkdocize /"; ls /usr/share/aclocal/gtk-doc.m4 | sed "s/^/  /"' ;;
+        libgcrypt) echo 'echo "  libgpg-error $(pkg-config --modversion gpg-error), libgcrypt $(pkg-config --modversion libgcrypt)"' ;;
+        lightdm) cat << 'EOF'
+echo "== La unidad de systemd del libro (blfs-systemd-units): lightdm.service, activada"
+cd /sources/blfs
+U=blfs-systemd-units-20251204
+rm -rf $U; tar -xf $U.tar.xz; cd $U
+make install-lightdm
+cd /sources/blfs && rm -rf $U
+echo "== Comprobación"
+lightdm --version 2>&1 | sed 's/^/  /'
+ls /usr/bin/lightdm-gtk-greeter /usr/share/xgreeters/lightdm-gtk-greeter.desktop /usr/bin/lightdm-session | sed 's/^/  /'
+# Los tres ficheros de PAM de LightDM usan pam_unix directamente (sin los «@include common-*» de Debian): valen tal cual
+ls /etc/pam.d/lightdm /etc/pam.d/lightdm-autologin /etc/pam.d/lightdm-greeter | sed 's/^/  /'
+echo "  usuario del greeter: $(id lightdm)"
+echo "  lightdm.service: $(systemctl is-enabled lightdm.service) (arranca con graphical.target: lo pone 11-entrada-automatica.sh)"
+EOF
+        ;;
+        sassc) echo 'sassc --version | sed "s/^/  /"' ;;
+        selawik-fonts) cat << 'EOF'
+echo "== Comprobación"
+fc-list : family style file | grep -i selawik | sort | sed 's/^/  /'
+echo "  «Selawik» es: $(fc-match Selawik)"
+EOF
+        ;;
+        fluent-gtk-theme) cat << 'EOF'
+# El instalador acaba siempre con «echo Done.», así que devuelve 0 aunque sassc falle por el camino: se mira lo instalado
+echo "== Comprobación"
+for t in Fluent-round-Light Fluent-round-Dark; do
+    for f in index.theme gtk-2.0/gtkrc gtk-3.0/gtk.css gtk-3.0/gtk-dark.css xfwm4/themerc; do
+        test -s /usr/share/themes/$t/$f || { echo "  FALTA /usr/share/themes/$t/$f"; exit 1; }
+    done
+    echo "  /usr/share/themes/$t: $(du -sh /usr/share/themes/$t | cut -f1), $(grep -c border-radius /usr/share/themes/$t/gtk-3.0/gtk.css) reglas con esquinas redondeadas en gtk-3.0"
+done
+EOF
+        ;;
+        fluent-icon-theme) cat << 'EOF'
+echo "== Comprobación"
+for t in Fluent Fluent-light Fluent-dark; do
+    test -s /usr/share/icons/$t/index.theme || { echo "  FALTA /usr/share/icons/$t"; exit 1; }
+    # El instalador hace la caché con «|| true»: aquí se rehace y, si falla, se ve
+    gtk-update-icon-cache -q -f /usr/share/icons/$t
+    echo "  /usr/share/icons/$t (caché: $(du -h /usr/share/icons/$t/icon-theme.cache | cut -f1))"
+done
+for t in Fluent-cursors Fluent-dark-cursors; do
+    test -e /usr/share/icons/$t/cursors/left_ptr || { echo "  FALTA el puntero (left_ptr) de $t"; exit 1; }
+done
+echo "  cursores: Fluent-cursors (negros) y Fluent-dark-cursors (blancos: los de los temas oscuros, y los de Windows 11)"
+du -sh /usr/share/icons/.Fluent-*base | sed 's/^/  carpeta compartida: /'
+EOF
+        ;;
+        xfce4-whiskermenu-plugin) cat << 'EOF'
+echo "== Comprobación"
+ls /usr/lib/xfce4/panel/plugins/libwhiskermenu.so /usr/share/xfce4/panel/plugins/whiskermenu.desktop /usr/bin/xfce4-popup-whiskermenu | sed 's/^/  /'
+EOF
+        ;;
+        xfce4-docklike-plugin) cat << 'EOF'
+echo "== Comprobación"
+ls /usr/lib/xfce4/panel/plugins/libdocklike.so /usr/share/xfce4/panel/plugins/docklike.desktop | sed 's/^/  /'
+EOF
+        ;;
+        xfdesktop@3) cat << 'EOF'
+echo "== Comprobación: el fondo por defecto que lleva xfdesktop dentro"
+grep -a -o '/usr/share/backgrounds/[a-z]*/[a-z.-]*' /usr/bin/xfdesktop | sort -u | sed 's/^/  /'
+grep -a -q '/usr/share/backgrounds/rhizome/rhizome.svg' /usr/bin/xfdesktop || { echo "  xfdesktop NO lleva el fondo de Rhizome"; exit 1; }
 EOF
         ;;
     esac

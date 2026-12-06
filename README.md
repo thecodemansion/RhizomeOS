@@ -96,7 +96,7 @@ Experimental from-scratch variant (LFS):
 | BLFS phase A, X11: 54 packages up to `startx` (LLVM 22 with clang, Mesa 26 drawing on the CPU with llvmpipe, Xorg-Server 21.1), in 43 minutes; Spanish keyboard and the Hyper-V screen as the primary GPU | ✅ |
 | BLFS phase B, GTK 3: 22 packages (Rust 1.97, cairo, pango, librsvg, GTK 3.24), in 35 minutes. Images open through glycin: decoders written in Rust, each in a bubblewrap sandbox with no network, which needed user namespaces in the kernel | ✅ |
 | BLFS phase C, Linux-PAM and Xfce 4.20: PAM with password quality checks, and shadow, systemd, sudo and OpenSSH rebuilt on it; then 58 packages up to the full desktop (xfwm4, panel, Thunar, terminal, Mousepad, polkit), in 11 minutes of building | ✅ |
-| BLFS phase D: a Windows 11 look and a graphical login | ⏳ |
+| BLFS phase D, a Windows 11 look: boots into graphics and logs in by itself (LightDM); the Fluent theme with its icons and cursors, the Selawik font, the Start menu and taskbar centred at the bottom, and original artwork (the wallpaper and the Start button), all as system-wide defaults; 22 packages in 2 minutes | ✅ |
 
 Detailed log and decisions, in Spanish: [ESTADO.md](ESTADO.md).
 
@@ -178,6 +178,17 @@ In that Ubuntu, install `bison m4 texinfo qemu-utils` and point `/bin/sh` to bas
      `--hecho`; add `--ignora libnotify:xfce4-notifyd`; and add `--anade accountsservice:json-c`. The `--ignora` is
      needed because libnotify asks for a notification daemon, but only at run time. The `--anade`, because
      AccountsService 26.27.3 needs json-c and its page in the book does not say so.
+
+   Phase D (the Windows 11 look and automatic login):
+   ```
+   lxml itstool pathspec vcs_versioning setuptools_scm pluggy poetry-core tomlkit trove-classifiers hatchling pygments
+   gtk-doc libgpg-error libgcrypt lightdm sassc selawik-fonts fluent-gtk-theme fluent-icon-theme
+   xfce4-whiskermenu-plugin xfce4-docklike-plugin xfdesktop@3 scripts/blfs/10-escritorio-w11.sh
+   USUARIO=<user> scripts/blfs/11-entrada-automatica.sh
+   ```
+   (GTK-Doc and the nine Python packages before it: the book lists it as optional, but LightDM's `autoreconf` needs
+   it. The themes, the font, Whisker Menu and Docklike are not in the book: they are our own recipes, in
+   `scripts/blfs/propios/`. `xfdesktop@3`: rebuilt with the Rhizome wallpaper as its default.)
 
 Logs go to `logs/`, and a summary with timings to `logs/progreso.tsv`.
 On a 12-thread machine, chapter 5 took 7 minutes and chapter 6 took 13.

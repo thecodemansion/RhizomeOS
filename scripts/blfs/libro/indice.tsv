@@ -149,3 +149,19 @@ libpwquality	libpwquality-1.4.5	https://github.com/libpwquality/libpwquality/rel
 shadow	Shadow-4.20.2	https://github.com/shadow-maint/shadow/releases/download/4.20.2/shadow-4.20.2.tar.xz	f52e717bd330818c67bd57c897ec5a8e	Linux-PAM-1.7.2	-	12
 systemd	Systemd-261.2	https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz	e3f04ccc83a28ec5e80c5432bb8329f5	-	Linux-PAM-1.7.2, Polkit-127	8
 json-c	json-c-0.19	https://s3.amazonaws.com/json-c_releases/releases/json-c-0.19.tar.gz	5678f1373ba51e0041b574c0411c696b	CMake-4.4.2	-	4
+libgpg-error	libgpg-error-1.61	https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.61.tar.bz2	c89a8c6825cb64c527d5c1c0fb36f245	-	-	2
+libgcrypt	libgcrypt-1.12.2	https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.2.tar.bz2	4e98430cfc16d842a7231026c32418da	libgpg-error-1.61	-	2
+lxml	lxml-6.1.1	https://files.pythonhosted.org/packages/source/l/lxml/lxml-6.1.1.tar.gz	6bbd3674ecba1340b08c9180afef1829	libxslt-1.1.45	-	2
+itstool	itstool-2.0.7	https://github.com/itstool/itstool/archive/2.0.7/itstool-2.0.7.tar.gz	e759b258617a912acce630de3fa43957	docbook-xml-4.5, lxml-6.1.1	-	3
+lightdm	lightdm-1.33.1	https://github.com/ubuntu/lightdm/archive/1.33.1/lightdm-1.33.1.tar.gz	1e228e940a9e97a59a4e67b07836ad17	Exo-4.20.0, libgcrypt-1.12.2, Intltool-0.51.0, itstool-2.0.7, Linux-PAM-1.7.2, Xorg-Server-21.1.24	GLib-2.88.3, libxklavier-5.4, Vala-0.56.19	7
+sassc	sassc-3.6.2	https://github.com/sass/sassc/archive/3.6.2/sassc-3.6.2.tar.gz	4c3b06ce2979f2a9f0a35093e501d8bb	-	-	4
+gtk-doc	GTK-Doc-1.36.1	https://download.gnome.org/sources/gtk-doc/1.36/gtk-doc-1.36.1.tar.xz	819b11aa730cf5108f1df3f0eec91cf9	docbook-xml-4.5, docbook-xsl-nons-1.79.2, GLib-2.88.3, itstool-2.0.7, libxslt-1.1.45, Pygments-2.20.0	-	3
+pygments	Pygments-2.20.0	https://files.pythonhosted.org/packages/source/P/Pygments/pygments-2.20.0.tar.gz	358297d0a1db8e4beff8eebc0620960e	Hatchling-1.32.0	-	3
+pathspec	Pathspec-1.1.1	https://files.pythonhosted.org/packages/source/p/pathspec/pathspec-1.1.1.tar.gz	c762d0a00d6cfc9de003e02d5072b26a	-	-	2
+vcs_versioning	vcs_versioning-2.2.4	https://files.pythonhosted.org/packages/source/v/vcs_versioning/vcs_versioning-2.2.4.tar.gz	4379f311792d41c845f9b86975b1be18	-	-	3
+setuptools_scm	Setuptools_scm-10.1.2	https://files.pythonhosted.org/packages/source/s/setuptools_scm/setuptools_scm-10.1.2.tar.gz	fc7dfeae0b61636e3705547acc9f3276	vcs_versioning-2.2.4	-	3
+pluggy	Pluggy-1.6.0	https://files.pythonhosted.org/packages/source/p/pluggy/pluggy-1.6.0.tar.gz	54391218af778acb006c2d915085d469	-	Setuptools_scm-10.1.2	2
+poetry-core	Poetry-core-2.4.1	https://files.pythonhosted.org/packages/source/p/poetry_core/poetry_core-2.4.1.tar.gz	6c4fb726467b1e270892f51c54c392ba	-	-	3
+tomlkit	Tomlkit-0.15.1	https://files.pythonhosted.org/packages/source/t/tomlkit/tomlkit-0.15.1.tar.gz	8e5245fd4099c9a6f99774b24a4591ae	Poetry-core-2.4.1	-	3
+trove-classifiers	Trove-Classifiers-2026.6.1.19	https://files.pythonhosted.org/packages/source/t/trove_classifiers/trove_classifiers-2026.6.1.19.tar.gz	fb231b2e9492a5d34fb9bec0250f0f55	-	-	3
+hatchling	Hatchling-1.32.0	https://files.pythonhosted.org/packages/source/h/hatchling/hatchling-1.32.0.tar.gz	e5870c28ce4403c12b3d9a4a4f8866fe	Pathspec-1.1.1, Pluggy-1.6.0, Tomlkit-0.15.1, Trove-Classifiers-2026.6.1.19	-	2
